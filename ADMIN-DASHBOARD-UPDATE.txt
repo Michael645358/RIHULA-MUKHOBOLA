@@ -1,0 +1,22 @@
+RIHULA Admin Dashboard compact navigation update
+=================================================
+Updated: admin.html
+
+The dashboard now opens with an Overview and uses six section buttons:
+Overview, Members, Finance, Groups, Reports, and Settings.
+Only the selected section is displayed. The selected section is remembered
+for the current browser session.
+
+Existing project files, authentication scripts, Supabase scripts, IDs used
+by dashboard logic, and the withdrawal action are retained. No database
+schema or Supabase configuration was changed.
+
+Deployment:
+1. Back up the currently deployed admin.html.
+2. Replace it with this archive's admin.html.
+3. Keep all other project files in their existing locations.
+4. Test admin login, dashboard statistics, group goal save, withdrawal
+   recording, member links, finance links, and logout in the deployed app.
+
+This is a frontend layout update; it has not been tested against your live
+Supabase project from this environment.

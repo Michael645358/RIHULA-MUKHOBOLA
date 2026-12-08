@@ -1,0 +1,86 @@
+/* RIHULA account layout: compact profile + dedicated account-services screen */
+#profileScreen { box-sizing:border-box; width:min(100%,760px); margin:0 auto; padding:clamp(12px,3vw,22px); }
+#profileScreen > h2 { margin:8px 0 12px; font-size:clamp(1.25rem,4vw,1.65rem); }
+#profileScreen > .card { display:grid; grid-template-columns:76px minmax(0,1fr); align-items:center; gap:8px 14px; padding:12px; margin:0 0 10px; border-radius:16px; }
+#profileScreen .profile-photo { grid-column:1; grid-row:1 / span 2; width:68px; height:68px; object-fit:cover; border-radius:50%; }
+#profileScreen .upload-section { grid-column:2; grid-row:1 / span 2; margin:0; }
+#profileScreen .upload-section .upload-hint { margin:4px 0 0; font-size:.72rem; }
+#profileScreen .upload-btn { padding:8px 12px; min-height:36px; font-size:.82rem; }
+#profileScreen .rihula-profile-identity { margin:0 0 10px; }
+#profileScreen .rihula-profile-identity h3 { margin:3px 0; font-size:1.1rem; }
+#profileScreen .rihula-profile-phone { margin:2px 0 6px; }
+#profileScreen .rihula-profile-meta { display:flex; flex-wrap:wrap; gap:6px; }
+#profileScreen .profile-card { margin:0 0 10px; padding:12px; border-radius:14px; }
+#profileScreen .rihula-profile-section-heading { margin-bottom:8px; }
+#profileScreen .rihula-profile-section-heading h3 { margin:2px 0; font-size:1rem; }
+#profileScreen .rihula-profile-section-heading p { margin:2px 0; font-size:.78rem; }
+#profileScreen .rihula-profile-edit-card label,#profileScreen .rihula-goal-card label { display:block; margin:7px 0 3px; font-size:.78rem; }
+#profileScreen .rihula-profile-edit-card input,#profileScreen .rihula-goal-card input,#profileScreen .rihula-language-card select { min-height:38px; padding:8px 10px; }
+#profileScreen .rihula-profile-edit-card small { display:block; margin-top:4px; font-size:.7rem; line-height:1.35; }
+#profileScreen .rihula-profile-edit-card .btn,#profileScreen .rihula-goal-card .btn { min-height:38px; padding:8px 12px; margin-top:8px; }
+#profileScreen .rihula-profile-completion { padding:10px 12px; }
+#profileScreen .rihula-profile-checklist { display:flex; flex-wrap:wrap; gap:5px 12px; }
+#profileScreen .rihula-language-card p { margin:3px 0 6px; }
+#profileScreen .rihula-goal-summary { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+#profileScreen .rihula-goal-summary > div { padding:8px; border-radius:10px; }
+#profileScreen .rihula-goal-progress { margin:8px 0 4px; }
+#profileScreen .rihula-profile-shortcuts { display:none; }
+.rihula-open-services { width:100%; display:flex; align-items:center; gap:12px; text-align:left; padding:13px 15px; margin:8px 0 20px; border:1px solid rgba(30,120,75,.2); border-radius:14px; background:var(--card-bg,#fff); color:inherit; cursor:pointer; }
+.rihula-open-services-icon { width:40px; height:40px; display:grid; place-items:center; flex:0 0 40px; border-radius:12px; background:rgba(24,145,88,.12); font-size:1.25rem; }
+.rihula-open-services span:nth-child(2) { display:grid; gap:3px; flex:1; min-width:0; }
+.rihula-open-services strong { font-size:.92rem; }
+.rihula-open-services small { font-size:.75rem; opacity:.72; line-height:1.35; }
+.rihula-open-services > b { font-size:1.35rem; }
+.rihula-account-services-screen { box-sizing:border-box; width:min(100%,900px); margin:0 auto; padding:clamp(12px,3vw,22px); }
+.rihula-services-header { margin:14px 0 18px; }
+.rihula-services-header h2 { margin:4px 0; font-size:1.5rem; }
+.rihula-services-header p { margin:4px 0; opacity:.75; font-size:.88rem; }
+#accountServicesScreen .personal-collection-tracker,#accountServicesScreen .r4-account-insights-wrap { margin:0 0 16px; }
+@media(max-width:380px){ #profileScreen{padding:10px;} #profileScreen > .card{grid-template-columns:60px minmax(0,1fr);gap:8px;} #profileScreen .profile-photo{width:56px;height:56px;} #profileScreen .rihula-profile-section-heading p{font-size:.72rem;} }
+
+/* Button-led member profile navigation */
+#profileMenu.rihula-profile-menu { display:grid; grid-template-columns:1fr; gap:9px; margin:14px 0 18px; }
+#profileMenu[hidden], .profile-panel[hidden] { display:none !important; }
+#profileMenu > button { width:100%; display:flex; align-items:center; gap:12px; min-height:66px; padding:12px 14px; text-align:left; border:1px solid rgba(30,120,75,.18); border-radius:15px; background:var(--card-bg,#fff); color:inherit; cursor:pointer; box-shadow:0 3px 12px rgba(0,0,0,.035); }
+#profileMenu > button > span:first-child { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; border-radius:12px; background:rgba(24,145,88,.11); font-size:1.15rem; }
+#profileMenu > button > span:nth-child(2) { display:grid; gap:3px; flex:1; min-width:0; }
+#profileMenu strong { font-size:.9rem; }
+#profileMenu small { font-size:.73rem; opacity:.7; }
+#profileMenu > button > b { font-size:1.35rem; opacity:.65; }
+#profileMenu > button:focus-visible,.profile-panel-back:focus-visible { outline:3px solid #239b68; outline-offset:2px; }
+.profile-panel { margin:12px 0 18px; }
+.profile-panel-back { display:inline-flex; align-items:center; min-height:38px; padding:8px 13px; margin:0 0 12px; border:1px solid rgba(30,120,75,.22); border-radius:10px; background:var(--card-bg,#fff); color:inherit; font-weight:600; cursor:pointer; }
+#profilePanel-security .rihula-profile-shortcuts { display:block; }
+
+
+/* Dedicated-page profile navigation cards */
+#profileMenu.rihula-profile-menu > .rihula-profile-card-link {
+  box-sizing:border-box;width:100%;min-width:0;min-height:150px;padding:18px 10px 16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;
+  text-align:center;text-decoration:none;border:1px solid rgba(20,90,65,.08);
+  border-radius:24px;background:#fff;color:#172b24;
+  box-shadow:0 5px 18px rgba(20,60,45,.055);transition:transform .18s ease,box-shadow .18s ease;
+}
+#profileMenu.rihula-profile-menu > .rihula-profile-card-link:active {transform:scale(.98);}
+#profileMenu.rihula-profile-menu > .rihula-profile-card-link > span:first-child {
+  width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;
+  border-radius:22px;background:#eaf5ef;color:#087b58;font-size:27px;line-height:1;
+}
+#profileMenu.rihula-profile-menu > .rihula-profile-card-link > span:nth-child(2) {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-width:0;
+}
+#profileMenu.rihula-profile-menu > .rihula-profile-card-link strong {
+  display:block;font-size:.88rem;line-height:1.25;font-weight:750;color:#172b24;
+}
+#profileMenu.rihula-profile-menu > .rihula-profile-card-link small {
+  display:block;max-width:100%;font-size:.69rem;line-height:1.35;color:#748078;
+}
+#profileMenu.rihula-profile-menu > .rihula-profile-card-link > b {display:none;}
+@media(max-width:700px) {
+  #profileMenu.rihula-profile-menu > .rihula-profile-card-link {min-height:142px;padding:15px 9px;border-radius:21px;}
+  #profileMenu.rihula-profile-menu > .rihula-profile-card-link > span:first-child {
+    width:60px;height:60px;flex-basis:60px;border-radius:19px;font-size:25px;
+  }
+  #profileMenu.rihula-profile-menu > .rihula-profile-card-link strong {font-size:.82rem;}
+  #profileMenu.rihula-profile-menu > .rihula-profile-card-link small {font-size:.66rem;}
+}

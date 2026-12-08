@@ -1,0 +1,44 @@
+/* RIHULA Stage 3 — financial transparency and receipt styling */
+.r3-finance-summary{margin:16px 0 22px;padding:20px;border:1px solid #e2ece6;border-radius:22px;background:#fff;box-shadow:0 10px 28px rgba(8,55,39,.06)}
+.r3-finance-summary-title{margin-bottom:14px;color:#18352a;font-size:15px;font-weight:800}
+.r3-finance-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.r3-finance-metric{display:flex;min-width:0;flex-direction:column;gap:7px;padding:13px;border-radius:15px;background:#f6faf7}
+.r3-finance-metric span{color:#718078;font-size:11px;font-weight:700}
+.r3-finance-metric strong{overflow-wrap:anywhere;color:#173d2d;font-size:clamp(13px,2vw,18px);font-weight:800}
+.r3-finance-metric.negative strong{color:#b54747}
+.r3-finance-metric.positive strong{color:#087f55}
+.r3-history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 2px 12px}
+.r3-history-heading h3{margin:0;color:#18352a;font-size:18px;font-weight:800}
+.r3-history-heading span{color:#77857d;font-size:12px}
+.r3-transaction-card{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;margin:10px 0;padding:14px;border:1px solid #e5ede8;border-radius:18px;background:#fff;box-shadow:0 5px 18px rgba(8,55,39,.045)}
+.r3-transaction-icon{display:grid;width:40px;height:40px;place-items:center;border-radius:14px;background:#e9f7ef;color:#087f55;font-size:23px;font-weight:800}
+.r3-transaction-card.withdrawal .r3-transaction-icon{background:#fff0ef;color:#b54747}
+.r3-transaction-details{display:flex;min-width:0;flex-direction:column;gap:4px}
+.r3-transaction-details strong{color:#20372c;font-size:14px}
+.r3-transaction-details span{overflow:hidden;color:#65756c;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.r3-transaction-details small{overflow-wrap:anywhere;color:#89958e;font-size:10px;line-height:1.4}
+.r3-transaction-right{display:flex;align-items:flex-end;flex-direction:column;gap:9px}
+.r3-transaction-amount{color:#087f55;font-size:13px;text-align:right;white-space:nowrap}
+.r3-transaction-card.withdrawal .r3-transaction-amount{color:#b54747}
+.r3-transaction-receipt{padding:7px 10px;border:1px solid #d9e9df;border-radius:10px;background:#f4faf6;color:#087f55;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.r3-transaction-receipt:focus-visible,.r3-receipt-download:focus-visible{outline:3px solid rgba(8,127,85,.3);outline-offset:2px}
+.r3-history-empty{padding:22px;border:1px dashed #cbdcd1;border-radius:18px;background:#fbfdfb;color:#718078;font-size:13px;line-height:1.6;text-align:center}
+.r3-receipt-confirmed{display:flex;align-items:center;gap:11px;margin-top:13px;padding:13px;border:1px solid #b9e5c9;border-radius:15px;background:#effaf2}
+.r3-receipt-confirmed[hidden]{display:none!important}
+.r3-receipt-confirmed-icon{display:grid;width:34px;height:34px;flex:0 0 34px;place-items:center;border-radius:50%;background:#d5f3df;color:#087f45;font-size:19px;font-weight:900}
+.r3-receipt-confirmed-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.r3-receipt-confirmed-copy strong{color:#155b36;font-size:13px}
+.r3-receipt-confirmed-copy span{overflow-wrap:anywhere;color:#50725d;font-size:11px}
+.r3-receipt-download{padding:9px 11px;border:0;border-radius:11px;background:#087f55;color:#fff;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
+@media(max-width:520px){
+ .r3-finance-summary{padding:15px;border-radius:18px}
+ .r3-finance-metrics{grid-template-columns:1fr;gap:7px}
+ .r3-finance-metric{flex-direction:row;align-items:center;justify-content:space-between;padding:11px 12px}
+ .r3-transaction-card{grid-template-columns:36px minmax(0,1fr);gap:10px;padding:12px}
+ .r3-transaction-icon{width:36px;height:36px;border-radius:12px}
+ .r3-transaction-right{grid-column:2;align-items:center;flex-direction:row;justify-content:space-between}
+ .r3-transaction-amount{text-align:left}
+ .r3-receipt-confirmed{align-items:flex-start;flex-wrap:wrap}
+ .r3-receipt-confirmed-copy{min-width:calc(100% - 55px)}
+ .r3-receipt-download{margin-left:45px}
+}

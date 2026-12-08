@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RIHULA Finance Centre</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin-dashboard-3.css"><link rel="stylesheet" href="rihula-modern-design.css"><link rel="stylesheet" href="rihula-v3-ui.css">
+<script src="popups.js"></script>
+    <link rel="stylesheet" href="rihula-modern-polish.css?v=20261207-modern">
+<link rel="stylesheet" href="rihula-layout-stability.css?v=20261208-layout">
+<link rel="stylesheet" href="admin-finance.css?v=20261208-dark-green-contrast-v3">
+</head>
+<body class="admin-finance-page">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.3" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.103.3/dist/umd/supabase.js'"></script>
+<script src="supabase.js"></script><script src="rihula-db-guard.js"></script><script src="admin-auth.js"></script>
+<main class="af-shell" id="financeApp" hidden>
+  <header class="af-header"><div><a class="af-back" href="admin.html">← Admin dashboard</a><p class="af-kicker">RIHULA · FINANCIAL OPERATIONS</p><h1>Finance centre</h1><p class="af-subtitle">Monitor verified money movements, withdrawal requests and member notifications.</p></div><button id="refreshFinance" class="af-button af-secondary">↻ Refresh</button></header>
+  <section class="af-metrics" aria-label="Financial overview">
+    <article class="af-metric"><span>Contributions</span><strong id="afContributions">KSh 0</strong><small id="afContributionCount">0 records</small></article>
+    <article class="af-metric"><span>Withdrawals</span><strong id="afWithdrawals">KSh 0</strong><small id="afWithdrawalCount">0 records</small></article>
+    <article class="af-metric"><span>Net savings</span><strong id="afNet">KSh 0</strong><small>Selected period</small></article>
+    <article class="af-metric"><span>Pending M-PESA</span><strong id="afMpesaPending">0</strong><small id="afMpesaPaid">0 confirmed in period</small></article>
+  </section>
+  <section class="af-panel"><div class="af-panel-heading"><div><p class="af-kicker">REPORTING</p><h2>Financial summary</h2></div><div class="af-filters"><label>From <input type="date" id="reportFrom"></label><label>To <input type="date" id="reportTo"></label><button class="af-button" id="runReport">Run report</button><button class="af-button af-secondary" id="exportReport">Export CSV</button></div></div><p id="reportStatus" class="af-status" role="status" aria-live="polite"></p><div class="af-report-grid"><div><span>Active members</span><strong id="afMembers">—</strong></div><div><span>Pending withdrawal requests</span><strong id="afPendingRequests">—</strong></div><div><span>M-PESA confirmed</span><strong id="afMpesaConfirmed">—</strong></div><div><span>Contribution records</span><strong id="afContributionsCount">—</strong></div></div></section>
+  <section class="af-panel"><div class="af-panel-heading"><div><p class="af-kicker">APPROVAL WORKFLOW</p><h2>Withdrawal requests</h2></div><span class="af-pill" id="requestCount">0 pending</span></div><div class="af-table-wrap"><table><thead><tr><th>Member</th><th>Amount</th><th>Reason</th><th>Requested</th><th>Action</th></tr></thead><tbody id="requestRows"><tr><td colspan="5">Loading requests…</td></tr></tbody></table></div></section>
+  <section class="af-panel"><div class="af-panel-heading"><div><p class="af-kicker">REQUEST RECORDS</p><h2>Withdrawal history</h2><p class="af-subtitle">Recent requests with their current status and review details.</p></div></div><div class="af-table-wrap"><table><thead><tr><th>Member</th><th>Amount</th><th>Reason / admin note</th><th>Status</th><th>Requested</th><th>Reviewed</th></tr></thead><tbody id="withdrawalHistoryRows"><tr><td colspan="6">Loading withdrawal history…</td></tr></tbody></table></div></section>
+  <section class="af-panel"><div class="af-panel-heading"><div><p class="af-kicker">MEMBER COMMUNICATION</p><h2>Send in-app notification</h2></div></div><form id="notificationForm" class="af-notify-form"><label>Recipient<select id="notificationRecipient" required><option value="all">All active members</option></select></label><label>Title<input id="notificationTitle" maxlength="120" required placeholder="e.g. Contribution reminder"></label><label>Message<textarea id="notificationMessage" maxlength="1200" rows="3" required placeholder="Write a clear message for members"></textarea></label><button class="af-button" type="submit">Send notification</button><p id="notificationStatus" class="af-status" role="status" aria-live="polite"></p></form></section>
+  <section class="af-panel"><div class="af-panel-heading"><div><p class="af-kicker">AUDIT TRAIL</p><h2>Recent financial events</h2></div><a class="af-text-link" href="admin-activities.html">Full activity log →</a></div><div id="financeAudit" class="af-audit-list">Loading audit events…</div></section>
+  <p class="af-footnote">Amounts are read from the existing RIHULA ledgers. M-PESA transactions count as confirmed only when the server-side callback marks them paid/success.</p>
+</main>
+<div id="financeError" class="af-error" hidden>Unable to open the Finance Centre. Sign in with an active administrator account and check the database migration.</div>
+<script src="admin-finance.js?v=20261208-withdrawal-history-v2"></script>
+</body></html>

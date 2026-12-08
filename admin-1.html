@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RIHULA Admin Dashboard</title>
 
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261122-premium">
 <link rel="stylesheet" href="admin-dashboard.css">
 <link rel="stylesheet" href="rihula-modern-design.css">
-<link rel="stylesheet" href="rihula-v3-ui.css">
+<link rel="stylesheet" href="rihula-v3-ui.css?v=20261122-premium">
+    <link rel="stylesheet" href="rihula-modern-polish.css?v=20261207-modern">
+<link rel="stylesheet" href="rihula-layout-stability.css?v=20261208-layout">
 </head>
 
 <body class="admin-dashboard-page">
@@ -66,11 +68,6 @@ if (sessionStorage.getItem("adminVerified") !== "true") {
             <a href="edit-contribution.html" class="admin-nav-item">
                 <span>📝</span>
                 <span>Edit Contribution</span>
-            </a>
-
-            <a href="announcements.html" class="admin-nav-item">
-                <span>📢</span>
-                <span>Announcements</span>
             </a>
 
         </nav>
@@ -245,12 +242,6 @@ if (sessionStorage.getItem("adminVerified") !== "true") {
                             <small>Record contribution</small>
                         </a>
 
-                        <a href="announcements.html">
-                            <span>📢</span>
-                            <strong>Announcement</strong>
-                            <small>Post an update</small>
-                        </a>
-
                     </div>
 
                 </article>
@@ -373,7 +364,7 @@ if (sessionStorage.getItem("adminVerified") !== "true") {
 </div>
 
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.3" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.103.3/dist/umd/supabase.js'"></script>
 <script src="supabase.js?v=20260826-0835"></script>
 <script src="rihula-db-guard.js?v=20260826-0835"></script>
 <script src="admin-auth.js?v=20260827-activity"></script>
