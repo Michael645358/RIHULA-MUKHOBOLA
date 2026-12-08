@@ -1,5 +1,5 @@
-const CACHE='rihula-v25-2026-12-08-security-and-admin-tabs';
-const CORE=['./','./index.html','./offline.html','./manifest.json'];
+const CACHE='rihula-v26-2026-12-08-pwa-standalone';
+const CORE=['./','./index.html','./offline.html','./manifest.json','./images/icon-192.png','./images/icon-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
