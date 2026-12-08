@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RIHULA Personal Collection Verification</title>
+<link rel="stylesheet" href="admin-dashboard-3.css">
+<style>
+body{font-family:Arial,sans-serif;background:#f3f7f4;color:#183b2e;margin:0}.wrap{max-width:1000px;margin:0 auto;padding:20px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top a,.refresh{background:#087b58;color:white;padding:12px 15px;border-radius:10px;text-decoration:none;border:0;font-weight:700}.note{background:#fff4d9;padding:13px;border-radius:12px;line-height:1.5}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.filters button{padding:10px 14px;border:1px solid #cbdcd1;border-radius:20px;background:white}.filters button.active{background:#087b58;color:white}.entry{background:white;border:1px solid #e0eae3;border-radius:15px;padding:15px;margin:10px 0;box-shadow:0 5px 18px #153b2510}.entry-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.entry strong{font-size:20px}.muted{font-size:13px;color:#65766c;line-height:1.6}.actions{display:flex;gap:8px;margin-top:12px}.actions button{min-height:42px;border:0;border-radius:9px;padding:9px 13px;font-weight:700}.approve{background:#087b58;color:white}.reject{background:#fdebea;color:#a33b32}.status{font-size:11px;font-weight:800;text-transform:uppercase}.status.pending{color:#8a6500}.status.verified{color:#087b58}.status.rejected{color:#a33b32}
+</style>
+    <link rel="stylesheet" href="rihula-modern-polish.css?v=20261207-modern">
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><div><h1>Personal Collection Verification</h1><p class="muted">Review member-submitted personal contributions. Verified entries count toward personal totals only; they do not enter group contributions.</p></div><a href="admin.html">← Admin dashboard</a></div>
+  <p class="note"><strong>Verification rule:</strong> approve an entry only after checking the cash receipt, M-Pesa confirmation or other supporting proof. Never approve a payment based only on the member's submitted claim.</p>
+  <div class="filters"><button class="active" data-status="pending">Pending</button><button data-status="verified">Verified</button><button data-status="rejected">Rejected</button><button data-status="all">All</button><button class="refresh" id="refresh">Refresh</button></div>
+  <p id="statusMessage" class="muted" role="status">Checking admin access…</p>
+  <section id="entries"></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.3" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.103.3/dist/umd/supabase.js'"></script>
+<script src="supabase.js?v=20261130-personal-ledger"></script>
+<script src="rihula-db-guard.js?v=20261130-personal-ledger"></script>
+<script src="admin-auth.js?v=20261130-personal-ledger"></script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);let filter='pending';let admin=null;
+ const fmt=v=>'KSh '+Number(v||0).toLocaleString('en-KE',{maximumFractionDigits:2});
+ const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+ async function init(){try{await window.waitForRihulaDb();admin=await window.RihulaAdmin.getAdminUser();if(!admin)throw new Error('Admin access required. Sign in with an authorized RIHULA admin account.');$('statusMessage').textContent='Signed in as '+admin.name+'.';await load();}catch(e){$('statusMessage').textContent=e.message||'Could not verify admin access.';}}
+ async function load(){ $('entries').innerHTML='<p>Loading…</p>';let q=window.db.from('personal_contributions').select('id,member_phone,amount,contribution_date,payment_method,reference,notes,status,created_at').order('created_at',{ascending:false}).limit(300);if(filter!=='all')q=q.eq('status',filter);const {data,error}=await q;if(error){$('entries').innerHTML='<p>'+esc(error.message)+'</p>';return;}if(!data?.length){$('entries').innerHTML='<p>No '+filter+' entries found.</p>';return;}$('entries').innerHTML=data.map(r=>`<article class="entry"><div class="entry-head"><div><strong>${fmt(r.amount)}</strong><div class="muted">Member phone: ${esc(r.member_phone)}</div></div><span class="status ${esc(r.status)}">${esc(r.status)}</span></div><div class="muted">Date: ${esc(r.contribution_date)} · ${esc(r.payment_method).toUpperCase()} · Submitted: ${new Date(r.created_at).toLocaleString('en-KE')}</div>${r.reference?`<div class="muted">Reference: ${esc(r.reference)}</div>`:''}${r.notes?`<div class="muted">Note: ${esc(r.notes)}</div>`:''}${r.status==='pending'?`<div class="actions"><button class="approve" data-action="verified" data-id="${r.id}">Verify payment</button><button class="reject" data-action="rejected" data-id="${r.id}">Reject entry</button></div>`:''}</article>`).join('');}
+ async function decide(id,status){const promptText=status==='verified'?'Confirm you checked the payment evidence and want to VERIFY this entry?':'Reject this personal contribution entry?';if(!confirm(promptText))return;const {data:authData,error:authError}=await window.db.auth.getUser();if(authError||!authData?.user){alert('Admin session expired. Sign in again.');return;}const {error}=await window.db.from('personal_contributions').update({status,verified_by:authData.user.id,verified_at:new Date().toISOString()}).eq('id',id).eq('status','pending');if(error){alert('Could not update entry: '+error.message);return;}await load();}
+ document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.status;document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x===b));load();}));$('refresh').addEventListener('click',load);$('entries').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b)decide(b.dataset.id,b.dataset.action);});init();
+})();
+</script>
+</body></html>

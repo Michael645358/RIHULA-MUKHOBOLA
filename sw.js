@@ -1,6 +1,16 @@
-const CACHE='rihula-v11-2026-09-07-photo-overlay';
-const CORE=['./','./index.html','./offline.html','./style.css','./rihula-modern-design.css','./rihula-v3-ui.css','./rihula-v3-ui.js','./manifest.json','./images/logo.jpg','./images/icon-192.png','./images/icon-512.png'];
-self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
+const CACHE='rihula-v25-2026-12-08-security-and-admin-tabs';
+const CORE=['./','./index.html','./offline.html','./manifest.json'];
+self.addEventListener('install',event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    // Cache the essential app shell individually so one unavailable optional file
+    // cannot cause the entire service-worker installation to fail.
+    await Promise.all(CORE.map(async path=>{
+      try { await cache.add(path); } catch(error) { console.warn('RIHULA cache skipped:',path,error); }
+    }));
+    await self.skipWaiting();
+  })());
+});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{
   const req=event.request;

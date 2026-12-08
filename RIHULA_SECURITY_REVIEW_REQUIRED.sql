@@ -1,0 +1,20 @@
+-- RIHULA SECURITY REVIEW REQUIRED BEFORE PRODUCTION ENABLEMENT
+-- Live inspection on 2026-11-30 found RLS disabled on these existing public tables:
+-- members, contributions, withdrawals, messages, pending_contributions, leadership, settings.
+-- Existing policies were found on several of these tables, but RLS being disabled means
+-- those policies are not currently enforced. Do NOT run the statements below blindly.
+-- Review current app workflows, RPCs, anonymous/public pages and admin/member auth first.
+-- In particular, members.password is a legacy plaintext-looking column and must be audited;
+-- do not expose it through frontend selects or use it as an authorization credential.
+-- Once policies are tested, enable RLS table-by-table and verify member/admin access.
+--
+-- Suggested controlled sequence (run only after reviewing each table's policies):
+-- ALTER TABLE public.members ENABLE ROW LEVEL SECURITY;
+-- ALTER TABLE public.contributions ENABLE ROW LEVEL SECURITY;
+-- ALTER TABLE public.withdrawals ENABLE ROW LEVEL SECURITY;
+-- ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
+-- ALTER TABLE public.pending_contributions ENABLE ROW LEVEL SECURITY;
+-- ALTER TABLE public.leadership ENABLE ROW LEVEL SECURITY;
+-- ALTER TABLE public.settings ENABLE ROW LEVEL SECURITY;
+--
+-- Supabase's public schema guidance: https://supabase.com/docs/guides/database/postgres/row-level-security

@@ -1,0 +1,280 @@
+/*
+ * RIHULA layout stability layer — 2026-12-08
+ * Additive presentation fixes only. No IDs, data attributes, routes,
+ * JavaScript handlers, Supabase settings, or payment logic are changed.
+ */
+:root {
+  --rihula-layout-gutter: clamp(12px, 3vw, 24px);
+}
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+img, video, iframe, canvas {
+  max-width: 100%;
+}
+button, a, input, select, textarea {
+  min-width: 0;
+}
+:where(.dashboard-content, .admin-content, .page-content, main, section) {
+  min-width: 0;
+}
+:where(.card, .admin-stat-card, .collection-card, .rihula-action,
+       .profile-card, .dashboard-card, .admin-panel) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:where(.admin-stats-grid, .admin-tools-grid, .admin-launch-grid,
+       .rihula-actions, .r3-quick-grid, .collection-periods) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+:where(.admin-stats-grid > *, .admin-tools-grid > *,
+       .admin-launch-grid > *, .rihula-actions > *,
+       .r3-quick-grid > *, .collection-periods > *) {
+  min-width: 0;
+  max-width: 100%;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  width: 100%;
+  max-width: 100%;
+}
+:where(table) {
+  width: 100%;
+  border-collapse: collapse;
+}
+:where(.table-responsive, .table-wrap, .admin-table-wrap) {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Member area: keep content clear of the fixed five-item navigation. */
+body.r3-member-page {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+}
+body.r3-member-page #dashboardScreen,
+body.r3-member-page .dashboard-content {
+  min-width: 0;
+  width: 100%;
+}
+body.r3-member-page .dashboard-content {
+  padding-left: var(--rihula-layout-gutter) !important;
+  padding-right: var(--rihula-layout-gutter) !important;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom)) !important;
+}
+body.r3-member-page .rihula-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+}
+body.r3-member-page .rihula-action {
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body.r3-member-page .bottom-nav {
+  padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+}
+body.r3-member-page .bottom-nav .nav-item {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Admin: prevent long labels and stat cards from forcing horizontal scroll. */
+.admin-dashboard-page .admin-main,
+.admin-dashboard-page .admin-content,
+.admin-dashboard-page .admin-topbar {
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-dashboard-page .admin-stat-card,
+.admin-dashboard-page .admin-tool,
+.admin-dashboard-page .admin-launch-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.admin-dashboard-page .admin-sidebar {
+  overscroll-behavior: contain;
+}
+.admin-dashboard-page .admin-nav {
+  min-width: 0;
+}
+.admin-dashboard-page .admin-nav-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+  body.r3-member-page .rihula-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .admin-dashboard-page .admin-shell {
+    width: 100%;
+    min-width: 0;
+  }
+  .admin-dashboard-page .admin-main {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@media (max-width: 420px) {
+  body.r3-member-page .collection-periods {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  body.r3-member-page .collection-periods > div {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+  body.r3-member-page .collection-periods strong {
+    font-size: clamp(11px, 3.1vw, 15px) !important;
+    overflow-wrap: anywhere;
+  }
+  body.r3-member-page .bottom-nav .nav-item > span:last-child {
+    font-size: 9px !important;
+  }
+  .admin-dashboard-page .admin-stats-grid,
+  .admin-dashboard-page .admin-tools-grid,
+  .admin-dashboard-page .admin-launch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
+
+/* Critical profile menu fix:
+   The profile header card uses a two-column grid for the photo and upload area.
+   The menu is another direct child of that card, so it MUST span both columns.
+   Otherwise its own two-column menu is squeezed into the 66px photo column. */
+#profileScreen > .card > #profileMenu,
+#profileScreen > .card > .rihula-profile-menu {
+  grid-column: 1 / -1 !important;
+  grid-row: auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 18px 0 4px !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  gap: 10px !important;
+}
+#profileScreen > .card > #profileMenu > .rihula-profile-card-link,
+#profileScreen > .card > .rihula-profile-menu > .rihula-profile-card-link {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 520px) {
+  #profileScreen > .card > #profileMenu,
+  #profileScreen > .card > .rihula-profile-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+}
+
+
+/* Full-screen profile layout: use the available phone width and height
+   while keeping the fixed bottom navigation clear of the content. */
+#profileScreen {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: calc(100vh - 150px) !important;
+  min-height: calc(100dvh - 150px) !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  box-sizing: border-box !important;
+}
+#profileScreen > .card {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: calc(100vh - 220px) !important;
+  min-height: calc(100dvh - 220px) !important;
+  align-content: stretch !important;
+  box-sizing: border-box !important;
+}
+#profileScreen .rihula-profile-menu {
+  width: 100% !important;
+  align-content: stretch !important;
+  grid-auto-rows: minmax(132px, 1fr) !important;
+}
+#profileScreen .rihula-profile-card-link {
+  min-height: 132px !important;
+  height: 100% !important;
+}
+@media (max-width: 480px) {
+  #profileScreen {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+  #profileScreen > .card {
+    min-height: calc(100vh - 190px) !important;
+    min-height: calc(100dvh - 190px) !important;
+    padding: 13px !important;
+  }
+  #profileScreen .rihula-profile-menu {
+    grid-auto-rows: minmax(132px, 1fr) !important;
+  }
+}
+
+
+/* Centered, larger member profile portrait */
+#profileScreen > .card {
+  grid-template-columns: minmax(0, 1fr) !important;
+  justify-items: stretch !important;
+}
+#profileScreen .profile-photo {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  justify-self: center !important;
+  align-self: center !important;
+  width: 136px !important;
+  height: 136px !important;
+  min-width: 136px !important;
+  min-height: 136px !important;
+  max-width: 136px !important;
+  object-fit: cover !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+  border: 4px solid rgba(255,255,255,.95) !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.22) !important;
+  margin: 4px auto 0 !important;
+}
+#profileScreen .upload-section {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+  width: 100% !important;
+  align-items: center !important;
+  text-align: center !important;
+}
+#profileScreen .upload-btn {
+  width: min(100%, 360px) !important;
+  min-height: 42px !important;
+}
+#profileScreen .rihula-profile-identity,
+#profileScreen .rihula-profile-finance,
+#profileScreen .rihula-profile-menu {
+  grid-column: 1 / -1 !important;
+}
+@media (max-width: 480px) {
+  #profileScreen .profile-photo {
+    width: 144px !important;
+    height: 144px !important;
+    min-width: 144px !important;
+    min-height: 144px !important;
+    max-width: 144px !important;
+  }
+}

@@ -1,0 +1,108 @@
+/* RIHULA PREMIUM MEMBER DASHBOARD — STAGE 2
+   Presentation-only overrides. Existing IDs and JS actions are preserved. */
+:root{--rp-forest:#073f32;--rp-green:#087f55;--rp-mint:#eaf6ef;--rp-ink:#17251f;--rp-muted:#718078;--rp-line:#e3ece7;--rp-card:#fff;--rp-shadow:0 12px 34px rgba(10,52,38,.075)}
+body.r3-member-page{min-height:100vh;padding-bottom:calc(88px + env(safe-area-inset-bottom))!important;background:#f5f8f6!important;color:var(--rp-ink);-webkit-font-smoothing:antialiased}
+body.r3-member-page #dashboardScreen{min-height:100vh}
+body.r3-member-page .pochi-hero{width:calc(100% - 28px);max-width:1080px;margin:0 auto;padding:clamp(20px,3vw,34px) clamp(16px,4vw,38px) 28px;border-radius:0 0 30px 30px!important;background:radial-gradient(circle at 88% 12%,rgba(141,230,185,.22),transparent 28%),linear-gradient(135deg,#062f27 0%,#07533e 54%,#0c7955 100%)!important;box-shadow:0 18px 42px rgba(4,55,39,.16)!important}
+.pochi-brand img{width:46px;height:46px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.35)}
+.pochi-brand h1{font-size:clamp(15px,2vw,19px)!important;letter-spacing:.035em}.pochi-brand p{opacity:.78}
+.hero-icon-btn{width:42px;height:42px;border-radius:14px!important;background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.2)!important}
+.pochi-welcome{align-items:center;margin:22px 0 20px}.pochi-welcome-text{font-size:clamp(20px,3vw,27px)!important;font-weight:750;letter-spacing:-.035em}.member-avatar{width:52px!important;height:52px!important;border:2px solid rgba(255,255,255,.75)!important}
+.pochi-logout{border-radius:999px!important;padding:10px 16px!important;background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.2)!important}
+.collection-card{padding:18px!important;border-radius:22px!important;background:rgba(255,255,255,.105)!important;border:1px solid rgba(255,255,255,.19)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(16px)}
+.collection-title{font-size:13px!important;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#d8f2e4!important}.collection-periods{gap:10px!important}.collection-periods>div{padding:11px 10px;border-radius:14px;background:rgba(255,255,255,.08)}.collection-periods span{font-size:11px!important;color:#c7e7d7!important}.collection-periods strong{display:block;margin-top:5px;font-size:clamp(14px,2vw,18px)!important;color:#fff!important}
+.insights-btn{margin-top:13px;border-radius:12px!important;background:#fff!important;color:var(--rp-forest)!important;font-weight:700!important}
+.pochi-tabs{width:calc(100% - 32px);max-width:1080px;margin:18px auto 0!important;padding:5px!important;border-radius:15px!important;background:#e9f0ec!important;display:flex;gap:5px}.pochi-tab{flex:1;border-radius:11px!important;min-height:40px;font-weight:700!important;color:#617168!important}.pochi-tab.active{background:#fff!important;color:var(--rp-green)!important;box-shadow:0 3px 12px rgba(12,55,39,.08)!important}
+.dashboard-content{max-width:1080px!important;padding:24px 16px 28px!important}.dashboard-section-heading{margin:4px 2px 18px!important}.dashboard-section-heading h2{font-size:clamp(19px,2.4vw,25px)!important;letter-spacing:-.035em;color:var(--rp-ink)!important}.dashboard-section-heading p{font-size:13px!important;color:var(--rp-muted)!important}
+.rihula-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}.rihula-action{min-height:96px!important;padding:14px 8px!important;border-radius:18px!important;border:1px solid var(--rp-line)!important;background:#fff!important;box-shadow:0 7px 20px rgba(10,52,38,.045)!important;color:var(--rp-ink)!important;font-weight:650!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.rihula-action:active{transform:scale(.98)}.rihula-action .action-icon{display:grid;place-items:center;width:38px;height:38px;margin-bottom:7px;border-radius:13px;background:var(--rp-mint);color:var(--rp-green);font-size:20px!important}
+.r3-member-spotlight{margin:20px 0!important;padding:clamp(20px,3vw,30px)!important;min-height:150px;border:0!important;border-radius:24px!important;background:radial-gradient(circle at 90% 20%,rgba(255,255,255,.16),transparent 28%),linear-gradient(125deg,#073f32,#0b7652)!important;box-shadow:0 15px 34px rgba(7,63,50,.15)!important}.r3-spotlight-kicker{color:#b9e9d1!important;letter-spacing:.12em;font-size:10px!important;font-weight:800}.r3-spotlight-copy h2{color:#fff!important;font-size:clamp(22px,3vw,30px)!important;letter-spacing:-.04em}.r3-spotlight-copy p{max-width:480px;color:rgba(255,255,255,.78)!important;font-size:13px!important;line-height:1.6}.r3-spotlight-orb{width:58px;height:58px;border-radius:20px;background:rgba(255,255,255,.13);color:#fff!important;display:grid;place-items:center}
+.r3-quick-panel,.personal-summary-card,.rank-card{border:1px solid var(--rp-line)!important;border-radius:22px!important;background:var(--rp-card)!important;box-shadow:var(--rp-shadow)!important}.r3-quick-panel{padding:20px!important;margin:18px 0!important}.featured-heading h2{font-size:17px!important;color:var(--rp-ink)!important}.featured-heading p{font-size:12px!important;color:var(--rp-muted)!important}.r3-quick-grid{gap:10px!important}.r3-quick-grid button{min-height:104px!important;padding:14px!important;border:1px solid var(--rp-line)!important;border-radius:16px!important;background:#fbfdfb!important;color:var(--rp-ink)!important;text-align:left!important;box-shadow:none!important}.r3-quick-grid button>span{font-size:21px!important}.r3-quick-grid button strong{font-size:13px!important}.r3-quick-grid button small{font-size:11px!important;color:var(--rp-muted)!important}
+.personal-summary-card{padding:21px!important;margin-top:18px!important}.summary-label{font-size:11px!important;font-weight:750!important;letter-spacing:.08em;text-transform:uppercase;color:var(--rp-muted)!important}.personal-summary-card .summary-head h2{font-size:clamp(27px,4vw,36px)!important;letter-spacing:-.045em;color:var(--rp-forest)!important}.summary-pill{padding:7px 11px!important;border-radius:999px!important;background:var(--rp-mint)!important;color:var(--rp-green)!important;font-size:10px!important;font-weight:750}.summary-progress-row{margin-top:20px!important}.summary-progress{height:9px!important;border-radius:99px!important;background:#e8efeb!important;overflow:hidden}.summary-progress #progressFill{border-radius:99px!important;background:linear-gradient(90deg,#0b8057,#62c895)!important}.rank-card{padding:20px!important}.rank-card h3{font-size:25px!important;color:var(--rp-green)!important}.member-two-action-boxes{margin:16px 0}.member-two-action{border-radius:16px!important}
+.bottom-nav{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(100%,760px)!important;min-height:70px!important;padding:7px 10px calc(7px + env(safe-area-inset-bottom))!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;border:1px solid rgba(219,233,225,.95)!important;border-radius:22px 22px 0 0!important;background:rgba(255,255,255,.97)!important;box-shadow:0 -10px 32px rgba(10,52,38,.10)!important;backdrop-filter:blur(18px)}
+.bottom-nav .nav-item{appearance:none;-webkit-appearance:none;border:0!important;background:transparent!important;cursor:pointer;min-height:52px!important;padding:5px 2px!important;color:#718078!important;font-family:inherit!important;font-size:11px!important}.bottom-nav .nav-item .nav-icon{font-size:21px;line-height:1.1;font-weight:700}.bottom-nav .nav-item>span:last-child{font-size:10px!important;font-weight:650}.bottom-nav .nav-item.is-active{background:#eaf6ef!important;color:#087f55!important}
+.bottom-nav .nav-item:focus-visible,.rihula-action:focus-visible,.r3-quick-grid button:focus-visible{outline:3px solid rgba(8,127,85,.35)!important;outline-offset:2px}
+@media(max-width:640px){body.r3-member-page .pochi-hero{width:100%;border-radius:0 0 26px 26px!important;padding:17px 16px 22px}.collection-periods{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}.collection-periods>div{padding:10px 7px}.dashboard-content{padding:21px 14px 25px!important}.rihula-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.rihula-action{min-height:88px!important}.r3-member-spotlight{margin:16px 0!important}.r3-spotlight-orb{width:46px;height:46px;flex:0 0 46px}.r3-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.r3-quick-grid button:last-child{grid-column:1/-1;min-height:78px!important}.bottom-nav{width:100%!important;border-radius:18px 18px 0 0!important}}
+@media(prefers-reduced-motion:reduce){.rihula-action{transition:none!important}}
+
+/* RIHULA member dashboard: centered contribution ranking at the bottom */
+body.r3-member-page .dashboard-content > .dashboard-rank {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin: 24px auto 110px !important;
+  padding: 0 14px !important;
+  box-sizing: border-box !important;
+}
+body.r3-member-page .dashboard-content > .dashboard-rank > .rank-card {
+  width: min(100%, 360px) !important;
+  min-height: 142px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 7px !important;
+  padding: 22px 20px !important;
+}
+body.r3-member-page .dashboard-content > .dashboard-rank .summary-label,
+body.r3-member-page .dashboard-content > .dashboard-rank p {
+  text-align: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+body.r3-member-page .dashboard-content > .dashboard-rank #myRank {
+  width: 100% !important;
+  text-align: center !important;
+  margin: 2px 0 !important;
+}
+@media (max-width: 480px) {
+  body.r3-member-page .dashboard-content > .dashboard-rank {
+    margin-bottom: 120px !important;
+  }
+  body.r3-member-page .dashboard-content > .dashboard-rank > .rank-card {
+    width: min(100%, 330px) !important;
+  }
+}
+
+
+/* RIHULA Profile Centre refresh — December 2026 */
+#profileScreen .rihula-profile-identity{margin:16px 0 18px;padding:4px 0 14px;text-align:center}
+#profileScreen .rihula-profile-identity h3{margin:5px 0 4px;color:#075f48;font-size:22px;font-weight:850}
+#profileScreen .rihula-profile-kicker{display:block;color:#0b805b;font-size:9px;font-weight:850;letter-spacing:1.35px}
+#profileScreen .rihula-profile-phone{margin:0;color:#64756c;font-size:13px}
+#profileScreen .rihula-profile-meta{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+#profileScreen .rihula-member-id{display:inline-flex;padding:6px 10px;border-radius:999px;background:#edf6f0;color:#426354;font-size:10px;font-weight:750}
+#profileScreen .rihula-profile-edit-card,#profileScreen .rihula-profile-completion,#profileScreen .rihula-goal-card,#profileScreen .rihula-profile-shortcuts{margin:14px 0;padding:17px;border:1px solid #e4eee7;border-radius:19px;background:linear-gradient(145deg,#fff,#f8fcf9);box-shadow:0 8px 22px rgba(12,66,45,.045);text-align:left}
+#profileScreen .rihula-profile-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+#profileScreen .rihula-profile-section-heading h3,#profileScreen .rihula-profile-shortcuts h3{margin:4px 0;color:#173f30;font-size:17px;font-weight:850}
+#profileScreen .rihula-profile-section-heading p{margin:3px 0 0;color:#78877e;font-size:11px;line-height:1.5}
+#profileScreen .rihula-profile-section-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:13px;background:#e8f5ed;color:#087e56;font-size:20px}
+#profileScreen .rihula-profile-edit-card label,#profileScreen .rihula-goal-card label{display:block;margin:12px 0 6px;color:#496356;font-size:11px;font-weight:800}
+#profileScreen .rihula-profile-edit-card input,#profileScreen .rihula-goal-card input{width:100%;min-height:46px;padding:11px 13px;border:1px solid #dce9e0;border-radius:13px;background:#fff;color:#183d2e;font:inherit;font-size:13px;box-sizing:border-box}
+#profileScreen .rihula-profile-edit-card input:focus,#profileScreen .rihula-goal-card input:focus{outline:3px solid rgba(9,132,87,.13);border-color:#15966b}
+#profileScreen #profilePhoneReadonly{background:#f2f6f3;color:#718078}
+#profileScreen .rihula-profile-edit-card small{display:block;margin-top:6px;color:#87948d;font-size:10px;line-height:1.5}
+#profileScreen .rihula-profile-edit-card .btn,#profileScreen .rihula-goal-card .btn{width:100%;margin-top:12px}
+#profileScreen .rihula-profile-feedback{min-height:16px;margin:8px 0 0;color:#087e56;font-size:11px}
+#profileScreen .rihula-profile-completion .rihula-profile-section-heading>strong{color:#087e56;font-size:20px}
+#profileScreen .rihula-profile-completion-track,#profileScreen .rihula-goal-progress{height:9px;overflow:hidden;border-radius:99px;background:#e9f0eb}
+#profileScreen .rihula-profile-completion-track span,#profileScreen .rihula-goal-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0b805b,#35bd86);transition:width .35s ease}
+#profileScreen .rihula-profile-checklist{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+#profileScreen .rihula-profile-checklist span{padding:6px 9px;border-radius:999px;background:#edf6f0;color:#61766a;font-size:10px}
+#profileScreen .rihula-profile-checklist span.done{background:#e1f5e9;color:#087e56}
+#profileScreen .rihula-goal-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+#profileScreen .rihula-goal-summary>div{display:flex;flex-direction:column;gap:5px;padding:12px;border-radius:13px;background:#eef7f1}
+#profileScreen .rihula-goal-summary span{color:#718078;font-size:10px;font-weight:700}
+#profileScreen .rihula-goal-summary strong{color:#087e56;font-size:16px;overflow-wrap:anywhere}
+#profileScreen .rihula-goal-progress-label{display:flex;justify-content:space-between;gap:8px;margin:7px 0 14px;color:#78877e;font-size:10px}
+#profileScreen .rihula-profile-shortcuts h3{margin-top:0}
+#profileScreen .rihula-profile-shortcuts button,#profileScreen .rihula-profile-shortcuts a{display:flex;align-items:center;gap:11px;width:100%;padding:12px 2px;border:0;border-top:1px solid #eaf0eb;background:transparent;color:#087e56;text-align:left;text-decoration:none;cursor:pointer}
+#profileScreen .rihula-profile-shortcuts button>span:first-child,#profileScreen .rihula-profile-shortcuts a>span:first-child{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#eaf6ef;font-size:18px}
+#profileScreen .rihula-profile-shortcuts button>span:nth-child(2),#profileScreen .rihula-profile-shortcuts a>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px}
+#profileScreen .rihula-profile-shortcuts strong{color:#254b3a;font-size:12px}
+#profileScreen .rihula-profile-shortcuts small{color:#87948d;font-size:10px}
+#profileScreen .rihula-profile-shortcuts b{font-size:22px}
+.rihula-profile-history-link{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:12px;padding:12px 13px;border:1px solid #dcece2;border-radius:13px;background:#f0f8f3;color:#087e56;font-size:12px;font-weight:800}
+@media(max-width:420px){#profileScreen .rihula-profile-edit-card,#profileScreen .rihula-profile-completion,#profileScreen .rihula-goal-card,#profileScreen .rihula-profile-shortcuts{padding:14px}#profileScreen .rihula-goal-summary strong{font-size:14px}}

@@ -1,0 +1,51 @@
+/* RIHULA Glass UI V43 — presentation-only dashboard theme.
+   Keeps existing IDs, DOM structure, event handlers and Supabase workflows intact. */
+:root{
+ --rg-bg:#080d16;--rg-panel:rgba(20,29,44,.76);--rg-panel-2:rgba(255,255,255,.075);
+ --rg-line:rgba(255,255,255,.13);--rg-text:#f4f7fb;--rg-muted:#aab6c7;
+ --rg-shadow:0 18px 48px rgba(0,0,0,.28);--rg-radius:22px;
+ --rg-teal:#37d6b0;--rg-blue:#65a8ff;--rg-violet:#a78bfa;--rg-orange:#ffb45e;
+}
+/* Member dashboard */
+body.r3-member-page{background:radial-gradient(ellipse at 12% 0%,rgba(39,190,157,.18),transparent 34%),radial-gradient(ellipse at 92% 16%,rgba(113,91,218,.18),transparent 30%),var(--rg-bg)!important;color:var(--rg-text)!important}
+body.r3-member-page #dashboardScreen{background:transparent!important}
+body.r3-member-page .pochi-hero{background:linear-gradient(135deg,rgba(14,65,61,.94),rgba(24,43,69,.92) 58%,rgba(54,39,83,.9))!important;border:1px solid var(--rg-line)!important;box-shadow:var(--rg-shadow)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+body.r3-member-page .pochi-brand h1,body.r3-member-page .pochi-welcome-text{color:#fff!important}
+body.r3-member-page .pochi-brand p,body.r3-member-page .pochi-welcome p{color:#c2d0df!important}
+body.r3-member-page .collection-card,body.r3-member-page .card,body.r3-member-page .profile-card,body.r3-member-page .goal-main-card,body.r3-member-page .goal-progress-card,body.r3-member-page .personal-collection-tracker,body.r3-member-page .personal-summary-card,body.r3-member-page .contribution-days-card,body.r3-member-page .r3-member-spotlight,body.r3-member-page .r4-account-insights-wrap{
+ background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.045))!important;color:var(--rg-text)!important;border:1px solid var(--rg-line)!important;border-radius:var(--rg-radius)!important;box-shadow:var(--rg-shadow)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+body.r3-member-page .collection-periods>div,body.r3-member-page .personal-collection-item,body.r3-member-page .goal-stat,body.r3-member-page .group-goal-mini-stat{background:rgba(255,255,255,.075)!important;border:1px solid rgba(255,255,255,.08);border-radius:15px;color:#f5f8ff!important}
+body.r3-member-page .collection-title,body.r3-member-page .personal-collection-heading h2,body.r3-member-page .personal-collection-item strong,body.r3-member-page .personal-collection-item b,body.r3-member-page .personal-collection-total-row strong,body.r3-member-page .dashboard-section-heading,body.r3-member-page .goal-label{color:#f4f7fb!important}
+body.r3-member-page .personal-collection-heading p,body.r3-member-page .personal-collection-item small,body.r3-member-page .personal-collection-total-row span,body.r3-member-page .collection-periods span{color:var(--rg-muted)!important}
+body.r3-member-page .personal-collection-total-row{border-color:var(--rg-line)!important}
+body.r3-member-page .bottom-nav{background:rgba(9,15,25,.9)!important;border-top:1px solid var(--rg-line)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+body.r3-member-page .bottom-nav .nav-item{color:#aebbd0!important}body.r3-member-page .bottom-nav .nav-item.is-active{color:var(--rg-teal)!important}
+body.r3-member-page .btn,body.r3-member-page button.insights-btn{border-radius:14px!important}
+/* Admin dashboard */
+body.admin-dashboard-page{background:radial-gradient(ellipse at 8% 0%,rgba(42,190,159,.16),transparent 35%),radial-gradient(ellipse at 95% 10%,rgba(120,95,218,.16),transparent 30%),var(--rg-bg)!important;color:var(--rg-text)!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+.admin-dashboard-page .admin-shell{background:transparent!important}
+.admin-dashboard-page .admin-sidebar{background:rgba(12,19,31,.88)!important;border-right:1px solid var(--rg-line)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.admin-dashboard-page .admin-brand{border-color:var(--rg-line)!important}.admin-dashboard-page .admin-brand strong{color:#fff!important}.admin-dashboard-page .admin-brand span,.admin-dashboard-page .admin-sidebar-bottom{color:var(--rg-muted)!important}
+.admin-dashboard-page .admin-nav-item{color:#b8c4d5!important;border:1px solid transparent}.admin-dashboard-page .admin-nav-item:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}.admin-dashboard-page .admin-nav-item.active{background:linear-gradient(110deg,rgba(35,190,155,.24),rgba(91,128,231,.2))!important;border-color:rgba(75,211,183,.3)!important;color:#fff!important;box-shadow:0 8px 24px rgba(0,0,0,.2)!important}
+.admin-dashboard-page .admin-main{background:transparent!important}.admin-dashboard-page .admin-topbar{background:rgba(10,16,27,.78)!important;border-bottom:1px solid var(--rg-line)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.admin-dashboard-page .admin-page-heading h1,.admin-dashboard-page .admin-welcome h1,.admin-dashboard-page .admin-welcome strong{color:#fff!important}.admin-dashboard-page .admin-page-heading p,.admin-dashboard-page .admin-welcome-label,.admin-dashboard-page .admin-muted{color:var(--rg-muted)!important}
+.admin-dashboard-page .admin-stat-card,.admin-dashboard-page .admin-panel-card,.admin-dashboard-page .admin-launch-card,.admin-dashboard-page .admin-tool,.admin-dashboard-page .admin-welcome{
+ background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.045))!important;color:var(--rg-text)!important;border:1px solid var(--rg-line)!important;border-radius:var(--rg-radius)!important;box-shadow:var(--rg-shadow)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+.admin-dashboard-page .admin-stat-card.members{border-top:2px solid var(--rg-teal)!important}.admin-dashboard-page .admin-stat-card.online{border-top:2px solid var(--rg-blue)!important}.admin-dashboard-page .admin-stat-card.pending{border-top:2px solid var(--rg-orange)!important}.admin-dashboard-page .admin-stat-card.savings{border-top:2px solid var(--rg-violet)!important}
+.admin-dashboard-page .admin-card-heading,.admin-dashboard-page .admin-launch-heading,.admin-dashboard-page .admin-tool strong{color:#f5f7fc!important}.admin-dashboard-page .admin-card-kicker,.admin-dashboard-page .admin-launch-hint{color:var(--rg-muted)!important}
+.admin-dashboard-page .admin-icon-btn,.admin-dashboard-page .admin-menu-btn,.admin-dashboard-page .admin-secondary-btn{background:rgba(255,255,255,.08)!important;color:#eef4ff!important;border:1px solid var(--rg-line)!important}
+.admin-dashboard-page .admin-primary-btn{background:linear-gradient(115deg,#18a982,#397de0)!important;color:white!important;border:0!important;box-shadow:0 8px 22px rgba(31,164,139,.2)}
+.admin-dashboard-page table{color:#eaf0f8!important}.admin-dashboard-page th{color:#aebbd0!important}.admin-dashboard-page td{border-color:var(--rg-line)!important}
+@media(max-width:760px){
+ body.r3-member-page .pochi-hero{width:calc(100% - 16px)!important;border-radius:0 0 24px 24px!important}
+ .admin-dashboard-page .admin-sidebar{background:rgba(10,17,28,.98)!important}
+ .admin-dashboard-page .admin-topbar{padding-left:12px!important;padding-right:12px!important}
+ .admin-dashboard-page .admin-stats-grid{gap:10px!important}
+ .admin-dashboard-page .admin-stat-card,.admin-dashboard-page .admin-panel-card{border-radius:17px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ body.r3-member-page .card,body.r3-member-page .collection-card,.admin-dashboard-page .admin-stat-card,.admin-dashboard-page .admin-panel-card{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+ @media(hover:hover){body.r3-member-page .card:hover,body.r3-member-page .collection-card:hover,.admin-dashboard-page .admin-stat-card:hover,.admin-dashboard-page .admin-panel-card:hover{transform:translateY(-3px);border-color:rgba(87,220,190,.32)!important}}
+}

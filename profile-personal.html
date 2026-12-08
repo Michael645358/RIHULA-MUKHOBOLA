@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal information | RIHULA</title>
+
+<link rel="stylesheet" href="style.css?v=20261122-premium">
+
+<script src="popups.js?v=20260826-0835"></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
+<link rel="stylesheet" href="rihula-modern-design.css">
+<link rel="stylesheet" href="rihula-v3-ui.css?v=20261122-premium">
+<link rel="stylesheet" href="chat-modern.css?v=20260909-chatfix2">
+<link rel="stylesheet" href="member-premium.css?v=20261204-profile-v1">
+<link rel="stylesheet" href="financial-transparency.css?v=20261123-stage3">
+<link rel="stylesheet" href="savings-intelligence.css?v=20261204-profile-v1">
+<link rel="stylesheet" href="account-page-layout.css?v=20261207-profile-pages">
+
+<style>
+.personal-collection-tracker{margin:18px 0;padding:20px;border:1px solid rgba(11,102,65,.12);border-radius:22px;background:var(--card-bg,#fff);box-shadow:0 10px 28px rgba(20,60,45,.06);color:var(--text-color,#183b31)}
+.personal-collection-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.personal-collection-eyebrow{display:block;color:#0b805b;font-size:10px;font-weight:800;letter-spacing:1.5px;margin-bottom:6px}
+.personal-collection-heading h2{font-size:19px;margin:0 0 6px}
+.personal-collection-heading p{font-size:12px;line-height:1.5;color:#718078;margin:0}
+.personal-collection-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:#e9f6ef;color:#087b58;font-size:22px}
+.personal-collection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.personal-collection-item{padding:16px 14px;border-radius:17px;background:#eff7f2;display:flex;flex-direction:column;gap:7px;min-width:0}
+.personal-collection-day{font-size:10px;font-weight:800;letter-spacing:1px;color:#087b58}
+.personal-collection-item strong{font-size:13px;color:#25483b}
+.personal-collection-item b{font-size:23px;color:#087b58;overflow-wrap:anywhere}
+.personal-collection-item small{font-size:11px;color:#74847b}
+.personal-collection-total-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 2px 4px;margin-top:10px;border-top:1px solid #e8eee9}
+.personal-collection-total-row div{display:flex;flex-direction:column;gap:4px}
+.personal-collection-total-row span{font-size:12px;color:#718078}
+.personal-collection-total-row strong{font-size:19px;color:#183f32}
+.personal-collection-total-row button{border:0;border-radius:12px;padding:10px 13px;background:#e8f5ed;color:#087b58;font-weight:700}
+.personal-collection-updated{font-size:10px;color:#89958e;margin:8px 0 0}
+@media(max-width:420px){.personal-collection-tracker{padding:15px}.personal-collection-grid{gap:8px}.personal-collection-item{padding:13px 10px}.personal-collection-item b{font-size:19px}}
+</style>
+
+<link rel="stylesheet" href="member-operations.css?v=20261130-v1">
+
+<style id="rihula-ranking-bottom-center-fix">
+/* Ranking card: last dashboard item, centered horizontally. Inline after all stylesheets to avoid cached/overridden CSS. */
+body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 24px auto 120px !important;
+  padding: 0 12px !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+}
+body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank > .rank-card {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  flex: 0 1 360px !important;
+  width: min(100%, 360px) !important;
+  max-width: 360px !important;
+  min-height: 142px !important;
+  margin: 0 auto !important;
+  padding: 22px 20px !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+  gap: 7px !important;
+}
+body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank .summary-label,
+body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank #myRank,
+body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank p {
+  display: block !important;
+  width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  text-align: center !important;
+}
+@media (max-width: 480px) {
+  body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank { margin-bottom: 130px !important; }
+  body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank > .rank-card { flex-basis: 330px !important; max-width: 330px !important; }
+}
+</style>
+
+
+<link rel="stylesheet" href="rihula-modern-polish.css?v=20261207-modern">
+    <link rel="stylesheet" href="rihula-profile-modern.css?v=20261207-profile-v2">
+
+</head>
+<body class="r3-member-page">
+
+<div id="dashboardScreen">
+
+<!-- RIHULA mobile-style dashboard header -->
+<section class="pochi-hero">
+    <div class="pochi-hero-top">
+        <div class="pochi-brand">
+            <img id="dashboardLogo" src="images/logo.jpg" alt="RIHULA">
+            <div>
+                <h1>RIHULA MUKHOBOLA</h1>
+                <p>Members Dashboard</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="pochi-welcome">
+        <div class="member-top">
+            <img id="profileImage" src="images/logo.jpg" class="member-avatar" alt="Profile">
+            <div>
+                <div id="welcomeName" class="pochi-welcome-text">Welcome Member</div>
+                <span class="member-online-dot">● Member account</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="collection-card">
+        <div class="collection-title">My contributions</div>
+        <div class="collection-periods">
+            <div>
+                <span>Today</span>
+                <strong id="memberCollectedToday">KSh 0</strong>
+            </div>
+            <div>
+                <span>This week</span>
+                <strong id="memberCollectedWeek">KSh 0</strong>
+            </div>
+            <div>
+                <span>This month</span>
+                <strong id="memberCollectedMonth">KSh 0</strong>
+            </div>
+        </div>
+        <button class="insights-btn" onclick="showGroupGoal()">View Group Insights</button>
+    </div>
+</section>
+
+<!-- Dashboard tabs -->
+<div class="pochi-tabs">
+    <button class="pochi-tab active" onclick="showDashboard()">RIHULA Savings</button>
+    <button class="pochi-tab" onclick="showGroupGoal()">Group Goal</button>
+</div>
+
+<!-- Main dashboard content -->
+<section class="dashboard-content">
+
+    <div class="dashboard-section-heading">
+        <div>
+            <h2>Do more with your RIHULA account</h2>
+            <p>Manage savings, members and association activities.</p>
+        </div>
+    </div>
+
+    <section class="rihula-actions">
+        <button class="rihula-action" onclick="showContribute()">
+            <span class="action-icon">▣</span>
+            <span>Contribute</span>
+        </button>
+
+        <button class="rihula-action" onclick="showHistory()">
+            <span class="action-icon">⇩</span>
+            <span>My Savings history</span>
+        </button>
+
+        <button class="rihula-action" onclick="showGroupGoal()">
+            <span class="action-icon">◎</span>
+            <span>Group Goal</span>
+        </button>
+
+        <button class="rihula-action" onclick="showGroupMembers()">
+            <span class="action-icon">⊙</span>
+            <span>Members</span>
+        </button>
+
+        <button class="rihula-action" onclick="showLeaders()">
+            <span class="action-icon">♙</span>
+            <span>Leadership</span>
+        </button>
+
+        <button class="rihula-action" onclick="showChat()">
+            <span class="action-icon">◌</span>
+            <span>Community Chat</span>
+        </button>
+
+        <button class="rihula-action" onclick="showProfile()">
+            <span class="action-icon">◯</span>
+            <span>My Account</span>
+        </button>
+
+        <button class="rihula-action achievement-action" type="button"
+                onclick="window.location.href='achievements.html'"
+                aria-label="Open Achievements">
+            <span class="action-icon">🏆</span>
+            <span>Achievements</span>
+        </button>
+    </section>
+
+    <!-- Personal savings summary -->
+    <section class="r3-member-spotlight">
+        <div class="r3-spotlight-copy">
+            <span class="r3-spotlight-kicker">YOUR RIHULA SPACE</span>
+            <h2>Save. Grow. Belong.</h2>
+            <p>Everything you need for your membership, savings and community life in one place.</p>
+        </div>
+        <div class="r3-spotlight-orb">✦</div>
+    </section>
+
+
+
+    <section class="personal-summary-card">
+        <div class="summary-head">
+            <div>
+                <span class="summary-label">My savings</span>
+                <h2 id="mySavings">KSh 0</h2>
+            </div>
+            <span class="summary-pill">Active member</span>
+        </div>
+
+        <div class="summary-progress-row">
+            <div>
+                <span>My goal</span>
+                <strong id="goalAmount">KSh 0 / KSh 5,000</strong>
+            </div>
+            <strong id="progressText">0%</strong>
+        </div>
+
+        <div class="summary-progress">
+            <div id="progressFill"></div>
+        </div>
+    </section>
+
+
+    <!-- Rank -->
+    <section class="rankings dashboard-rank">
+        <div class="rank-card">
+            <span class="summary-label">Contribution ranking</span>
+            <h3 id="myRank">Loading...</h3>
+            <p>Your current position among all members</p>
+        </div>
+    </section>
+
+</section>
+</div>
+<div id="historyScreen" style="display:none;">
+
+    <button onclick="showDashboard()" class="btn">
+        ← Back
+    </button>
+
+    <button onclick="downloadStatement()" class="btn">
+        📥 Download Statement
+    </button>
+
+    <h2>My Contribution History</h2>
+
+    <div id="historyOnlyContainer"></div>
+
+</div>
+
+</div>
+
+<div id="profileScreen" style="display:none;">
+
+    <button onclick="showDashboard()" class="btn">
+        ← Back
+    </button>
+
+    <h2>My Profile</h2>
+
+    <div class="card">
+
+        <img id="profileScreenImage"
+     src="images/logo.jpg"
+     class="profile-photo">
+
+<div class="upload-section">
+
+<input
+    type="file"
+    id="photoUpload"
+    accept="image/*"
+    hidden
+    onchange="uploadProfilePhoto()">
+
+<button type="button"
+        id="uploadPhotoButton"
+        onclick="document.getElementById('photoUpload').click()"
+        class="btn upload-btn">
+    📷 Upload Profile Photo
+</button>
+
+<p class="upload-hint">Tap to choose a photo. It uploads automatically.</p>
+
+</div>
+    <div class="rihula-profile-identity">
+        <span class="rihula-profile-kicker">YOUR RIHULA MEMBERSHIP</span>
+        <h3 id="passwordnName">Member</h3>
+        <p id="profileScreenPhone" class="rihula-profile-phone"></p>
+        <div class="rihula-profile-meta">
+            <span id="profileScreenStatus" class="status-badge">Member account</span>
+            <span id="profileMembershipId" class="rihula-member-id">Member ID: —</span>
+        </div>
+    </div>
+
+    <section class="rihula-profile-menu" id="profileMenu" aria-label="Profile sections">
+      <a class="rihula-profile-card-link" href="profile-personal.html"><span>👤</span><span><strong>Personal information</strong><small>Update your member details</small></span><b>›</b></a>
+      <a class="rihula-profile-card-link" href="profile-completeness.html"><span>✓</span><span><strong>Profile completeness</strong><small>Check your account details</small></span><b>›</b></a>
+      <a class="rihula-profile-card-link" href="profile-savings-goal.html"><span>🎯</span><span><strong>My savings goal</strong><small>Track your personal target</small></span><b>›</b></a>
+      <a class="rihula-profile-card-link" href="profile-contributions.html"><span>💰</span><span><strong>My contributions</strong><small>View your collection totals</small></span><b>›</b></a>
+      <a class="rihula-profile-card-link" href="profile-savings-insights.html"><span>📈</span><span><strong>Savings insights</strong><small>Monthly progress and reports</small></span><b>›</b></a>
+      <a class="rihula-profile-card-link" href="profile-requests.html"><span>🔔</span><span><strong>Requests & notifications</strong><small>Withdrawals and account updates</small></span><b>›</b></a>
+      <a class="rihula-profile-card-link" href="profile-preferences.html"><span>🌐</span><span><strong>Language & preferences</strong><small>Choose your preferred language</small></span><b>›</b></a>
+      <a class="rihula-profile-card-link" href="profile-security.html"><span>🔐</span><span><strong>Account security</strong><small>Password and contribution history</small></span><b>›</b></a>
+    </section>
+
+    <section class="profile-panel" id="profilePanel-personal" hidden>
+    <button type="button" class="profile-panel-back" onclick="window.location.href='member.html#profileScreen'">← Back to profile</button>
+    <section class="profile-card rihula-profile-edit-card" aria-labelledby="editProfileTitle">
+        <div class="rihula-profile-section-heading"><div><span class="rihula-profile-kicker">ACCOUNT DETAILS</span><h3 id="editProfileTitle">Personal information</h3><p>Keep your member details up to date.</p></div><span class="rihula-profile-section-icon">✎</span></div>
+        <label for="profileNameInput">Full name</label>
+        <input id="profileNameInput" type="text" maxlength="100" autocomplete="name" placeholder="Enter your full name">
+        <label for="profilePhoneReadonly">Registered phone number</label>
+        <input id="profilePhoneReadonly" type="tel" readonly aria-describedby="profilePhoneHelp">
+        <small id="profilePhoneHelp">For account safety, phone number changes must be handled by an authorized RIHULA administrator.</small>
+        <button type="button" id="saveProfileDetailsButton" class="btn" onclick="saveMemberProfileDetails()">Save personal details</button>
+        <p id="profileDetailsStatus" class="rihula-profile-feedback" role="status" aria-live="polite"></p>
+    </section>
+    </section>
+
+    <section class="profile-panel" id="profilePanel-completion" hidden>
+    <button type="button" class="profile-panel-back" onclick="window.location.href='member.html#profileScreen'">← Back to profile</button>
+    <section class="profile-card rihula-profile-completion" aria-labelledby="profileCompletionTitle">
+        <div class="rihula-profile-section-heading"><div><span class="rihula-profile-kicker">MEMBER CHECKLIST</span><h3 id="profileCompletionTitle">Profile completeness</h3><p id="profileCompletionHint">Complete your details to keep your account current.</p></div><strong id="profileCompletionPercent">0%</strong></div>
+        <div class="rihula-profile-completion-track"><span id="profileCompletionFill"></span></div>
+        <div id="profileCompletionItems" class="rihula-profile-checklist"></div>
+    </section>
+    </section>
+
+    <section class="profile-panel" id="profilePanel-preferences" hidden>
+    <button type="button" class="profile-panel-back" onclick="window.location.href='member.html#profileScreen'">← Back to profile</button>
+<div class="profile-card rihula-language-card" id="languageSettingsCard">
+<h3 data-i18n="Language">🌐 Language</h3>
+<p data-i18n="Choose your preferred language">Choose your preferred language</p>
+<select id="rihulaLanguageSelect" aria-label="Language">
+    <option value="en">🇬🇧 English</option>
+    <option value="sw">🇰🇪 Kiswahili</option>
+</select>
+<p class="upload-hint" data-i18n="Your language preference is saved automatically.">Your language preference is saved automatically.</p>
+</div>
+    </section>
+
+    <section class="profile-panel" id="profilePanel-goal" hidden>
+    <button type="button" class="profile-panel-back" onclick="window.location.href='member.html#profileScreen'">← Back to profile</button>
+<div class="profile-card rihula-goal-card">
+<div class="rihula-profile-section-heading"><div><span class="rihula-profile-kicker">PLAN YOUR PROGRESS</span><h3>My Savings Goal</h3><p>Set a personal target and track how close you are.</p></div><span class="rihula-profile-section-icon">◎</span></div>
+<div class="rihula-goal-summary">
+    <div><span>Current savings</span><strong id="profileCurrentSavings">KSh 0</strong></div>
+    <div><span>Remaining to goal</span><strong id="profileGoalRemaining">KSh 0</strong></div>
+</div>
+<div class="rihula-goal-progress"><span id="profileGoalProgressFill"></span></div>
+<div class="rihula-goal-progress-label"><span id="profileGoalProgressText">0% completed</span><span id="profileGoalTargetText">Target: KSh 5,000</span></div>
+<label for="goalInput">Savings target (KSh)</label>
+<input type="number" id="goalInput" min="1" max="100000000" step="1" inputmode="numeric" placeholder="Enter goal amount">
+<button onclick="saveGoal()" class="btn">Save savings goal</button>
+</div>
+    </section>
+
+    <section class="profile-panel" id="profilePanel-security" hidden>
+    <button type="button" class="profile-panel-back" onclick="window.location.href='member.html#profileScreen'">← Back to profile</button>
+    <section class="profile-card rihula-profile-shortcuts" aria-label="Profile shortcuts">
+        <h3>Quick account access</h3>
+        <button type="button" onclick="showHistory()"><span>▤</span><span><strong>Contribution history</strong><small>Review and download your statement</small></span><b>›</b></button>
+        <a href="reset-password.html"><span>⌑</span><span><strong>Password & account recovery</strong><small>Use the secure password recovery page</small></span><b>›</b></a>
+    </section>
+    </section>
+    </div>
+
+    <section class="profile-panel" id="profilePanel-contributions" hidden>
+    <button type="button" class="profile-panel-back" onclick="window.location.href='member.html#profileScreen'">← Back to profile</button>
+
+    <!-- Personal collection tracker: member-only figures, separate from group totals. -->
+    <section class="personal-collection-tracker" id="personalCollectionTracker" aria-labelledby="personalCollectionTitle">
+        <div class="personal-collection-heading">
+            <div>
+                <span class="personal-collection-eyebrow">MY ACCOUNT</span>
+                <h2 id="personalCollectionTitle">My Personal Contribution Collection</h2>
+                <p>My contributions grouped by the Wednesday and Saturday collection days.</p>
+            </div>
+            <span class="personal-collection-icon" aria-hidden="true">▦</span>
+        </div>
+        <div class="personal-collection-grid">
+            <article class="personal-collection-item">
+                <span class="personal-collection-day">WEDNESDAY</span>
+                <strong>Sunday – Wednesday</strong>
+                <b id="personalWednesdayTotal">KSh 0</b>
+                <small>My Wednesday collection</small>
+            </article>
+            <article class="personal-collection-item">
+                <span class="personal-collection-day">SATURDAY</span>
+                <strong>Thursday – Saturday</strong>
+                <b id="personalSaturdayTotal">KSh 0</b>
+                <small>My Saturday collection</small>
+            </article>
+        </div>
+        <div class="personal-collection-total-row">
+            <div><span>All-time personal contributions</span><strong id="personalAllTimeTotal">KSh 0</strong></div>
+            <button type="button" onclick="loadPersonalCollectionSummary()" aria-label="Refresh personal contribution totals">↻ Refresh</button>
+        </div>
+        <p class="personal-collection-updated" id="personalCollectionUpdated" aria-live="polite">Totals use your own recorded contribution history.</p>
+        <button type="button" class="rihula-profile-history-link" onclick="showHistory()">View full contribution history <span>→</span></button>
+    </section>
+
+    </section>
+
+    <section class="profile-panel" id="profilePanel-insights" hidden>
+    <button type="button" class="profile-panel-back" onclick="window.location.href='member.html#profileScreen'">← Back to profile</button>
+    <div class="r4-account-insights-wrap">
+        <section class="r4-savings-intelligence" id="savingsIntelligence" aria-labelledby="savingsIntelligenceTitle">
+        <div class="r4-intelligence-heading">
+            <div>
+                <span class="r4-eyebrow">YOUR SAVINGS, MADE CLEAR</span>
+                <h2 id="savingsIntelligenceTitle">Savings insights</h2>
+                <p>Track your monthly progress using your recorded contributions and withdrawals.</p>
+            </div>
+            <span class="r4-insight-mark" aria-hidden="true">↗</span>
+        </div>
+        <div class="r4-insight-metrics" id="savingsInsightMetrics" aria-live="polite">
+            <div class="r4-insight-metric"><span>This month saved</span><strong>Loading…</strong></div>
+            <div class="r4-insight-metric"><span>Year to date</span><strong>Loading…</strong></div>
+            <div class="r4-insight-metric"><span>Monthly average</span><strong>Loading…</strong></div>
+        </div>
+        <div class="r4-trend-panel">
+            <div class="r4-trend-heading"><div><h3>Six-month activity</h3><p>Contributions compared with withdrawals</p></div></div>
+            <div class="r4-chart-legend"><span><i class="r4-legend-contribution"></i>Contributions</span><span><i class="r4-legend-withdrawal"></i>Withdrawals</span></div>
+            <div class="r4-month-chart" id="savingsMonthlyChart" role="img" aria-label="Monthly contributions and withdrawals for the last six months">
+                <p class="r4-chart-loading">Your monthly activity will appear here.</p>
+            </div>
+        </div>
+        <p class="r4-insight-note">Figures are calculated from your RIHULA account records. Pending or unrecorded payments are not included.</p>
+        <button type="button" class="r4-annual-report-button" onclick="downloadSavingsAnnualReport()">Download this year's report</button>
+
+        </section>
+    </section>
+
+    <section class="profile-panel" id="profilePanel-requests" hidden>
+    <button type="button" class="profile-panel-back" onclick="window.location.href='member.html#profileScreen'">← Back to profile</button>
+        <section class="r4-savings-intelligence" id="memberOperationsPanel" aria-labelledby="memberOperationsTitle">
+          <div class="r4-insight-heading"><span class="r4-eyebrow">ACCOUNT SERVICES</span><h2 id="memberOperationsTitle">Requests & notifications</h2><p>Request a withdrawal and follow its review status. Your request does not reduce your savings until approved.</p></div>
+          <form id="memberWithdrawalRequestForm" class="rihula-member-request-form">
+            <label for="memberWithdrawalAmount">Withdrawal amount (KSh)</label><input id="memberWithdrawalAmount" type="number" min="1" max="10000000" step="0.01" required inputmode="decimal" placeholder="Enter amount">
+            <label for="memberWithdrawalReason">Reason for withdrawal</label><textarea id="memberWithdrawalReason" rows="2" maxlength="500" required placeholder="Briefly explain your request"></textarea>
+            <button type="submit" class="r4-annual-report-button">Submit withdrawal request</button><p id="memberWithdrawalRequestStatus" role="status" aria-live="polite"></p>
+          </form>
+          <div class="rihula-member-requests"><h3>My withdrawal requests</h3><div id="memberWithdrawalRequests" aria-live="polite">Loading requests…</div></div>
+          <div class="rihula-member-requests"><h3>Notifications</h3><div id="memberNotifications" aria-live="polite">Loading notifications…</div></div>
+        </section>
+    </section>
+    </section>
+
+</div>
+<div id="leadersScreen" style="display:none;">
+
+    <button onclick="showDashboard()" class="btn modern-back">
+← Dashboard
+</button>
+
+    <h2>Leadership Team</h2>
+
+    <div class="card">
+
+    <img src="images/chairman.jpg" class="leader-photo">
+
+    <h3>Chairman</h3>
+
+    <div class="leader-buttons">
+
+    <a href="tel:+254758211030"
+       class="leader-btn">
+       📞 Call
+    </a>
+
+    <a href="https://wa.me/254758211030"
+       class="leader-btn">
+       💬 WhatsApp
+    </a>
+
+</div>
+
+</div>
+
+    <div class="card">
+
+    <img src="images/secretary.jpg" class="leader-photo">
+
+    <h3>Secretary</h3>
+
+    <div class="leader-buttons">
+
+        <a href="tel:0758034140" class="leader-btn">
+            📞 Call
+        </a>
+
+        <a href="https://wa.me/254758034140" class="leader-btn">
+            💬 WhatsApp
+        </a>
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <img src="images/treasurer.jpg"
+         class="leader-photo">
+
+    <h3>Treasurer</h3>
+
+<div class="leader-buttons">
+
+    <a href="tel:0703927760"
+       class="leader-btn">
+       📞 Call
+    </a>
+
+    <a href="https://wa.me/254703927760"
+       class="leader-btn">
+       💬 WhatsApp
+    </a>
+
+</div>
+
+</div>
+
+        <div class="card">
+
+    <img src="images/organiser.jpg"
+         class="leader-photo">
+
+    <h3>Organiser</h3>
+
+    <div class="leader-buttons">
+
+    <a href="tel:0758438824"
+       class="leader-btn">
+       📞 Call
+    </a>
+
+    <a href="https://wa.me/254758438824"
+       class="leader-btn">
+       💬 WhatsApp
+    </a>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div id="groupMembersScreen" style="display:none;">
+
+    <button onclick="showDashboard()" class="btn">
+        ← Back
+    </button>
+
+    <h2>Association Members</h2>
+    
+<input
+    type="text"
+    id="memberSearch"
+    placeholder="🔍 Search member..."
+    onkeyup="filterMembers()"
+    class="search-box">
+
+    <div id="membersContainer">
+
+        <p></p>
+
+    </div>
+
+    <!-- Association Members photo overlay: intentionally INSIDE this screen -->
+    <div id="associationPhotoOverlay" class="association-photo-overlay" aria-hidden="true">
+        <div class="association-photo-viewer" role="dialog" aria-modal="true" aria-label="Member photo">
+            <button type="button" class="association-photo-close" onclick="closeAssociationPhoto()" aria-label="Close photo">×</button>
+            <img id="associationPhotoImage" src="" alt="Member photo" onclick="event.stopPropagation()">
+        </div>
+    </div>
+
+</div>
+<!-- GROUP GOAL SCREEN -->
+<div id="groupGoalScreen" class="modern-group-goal">
+
+    <div class="group-goal-topbar">
+        <button onclick="showDashboard()" class="group-back-btn">
+            ← Back
+        </button>
+
+        <h2>🎯 Group Goal</h2>
+    </div>
+
+
+    <!-- Main Goal -->
+    <div class="goal-main-card">
+
+        <div class="goal-icon">
+            🎯
+        </div>
+
+        <div class="goal-label">
+            RIHULA GROUP GOAL
+        </div>
+
+        <h1 id="groupGoalAmount">
+            KSh 0
+        </h1>
+
+        <p>Target amount</p>
+
+    </div>
+
+
+    <!-- Financial Summary -->
+    <div class="goal-summary">
+
+        <div class="goal-stat">
+            <span class="goal-stat-icon">💰</span>
+
+            <span class="goal-stat-label">
+                Collected
+            </span>
+
+            <strong id="groupGoalCollected">
+                KSh 0
+            </strong>
+        </div>
+
+
+        <div class="goal-stat">
+            <span class="goal-stat-icon">📉</span>
+
+            <span class="goal-stat-label">
+                Remaining
+            </span>
+
+            <strong id="groupGoalRemaining">
+                KSh 0
+            </strong>
+        </div>
+
+    </div>
+
+
+    <!-- Progress -->
+    <div class="goal-progress-card">
+
+        <div class="goal-progress-header">
+
+            <div>
+                <span>📊</span>
+                <strong>Progress</strong>
+            </div>
+
+            <strong id="groupGoalPercent">
+                0%
+            </strong>
+
+        </div>
+
+
+        <div class="goal-progress-track">
+
+            <div
+                id="groupGoalProgress"
+                class="goal-progress-fill">
+            </div>
+
+        </div>
+
+
+        <p id="groupGoalComplete">
+            0% Complete
+        </p>
+
+    </div>
+
+
+    <!-- Anonymous group statistics -->
+    <div class="group-goal-mini-stats">
+        <div class="group-goal-mini-stat">
+            <span>👥</span>
+            <strong id="groupGoalMemberCount">0</strong>
+            <small>Members</small>
+        </div>
+        <div class="group-goal-mini-stat">
+            <span>🎯</span>
+            <strong id="groupGoalAverage">KSh 0</strong>
+            <small>Average goal</small>
+        </div>
+    </div>
+
+    <!-- Contribution Days -->
+    <div class="contribution-days-card">
+
+        <h3>📅 Contribution Days</h3>
+
+        <p>
+            Members contribute every
+        </p>
+
+    <div class="contribution-days">
+
+    <div class="contribution-day">
+        <span>WED</span>
+        <strong>Wednesday</strong>
+        <small id="wednesdayAmount">KSh 0 collected</small>
+    </div>
+
+    <div class="contribution-day">
+        <span>SAT</span>
+        <strong>Saturday</strong>
+        <small id="saturdayAmount">KSh 0 collected</small>
+    </div>
+
+</div>
+
+        <small>
+            Every contribution helps RIHULA reach the group goal.
+        </small>
+
+    </div>
+
+</div>
+<div id="contributeScreen" style="display:none;">
+
+    <button onclick="showDashboard()" class="btn">
+        ← Back
+    </button>
+
+    <h2>Make Contribution</h2>
+
+    <div class="rihula-contribution-carousel" id="rihulaContributionCarousel" aria-label="Contribution and M-Pesa information">
+      <section class="rihula-contribution-slide rihula-payment-slide" aria-label="Make a contribution">
+        <div class="rihula-slide-heading">
+          <span class="rihula-slide-kicker">SECURE PAYMENT</span>
+          <h3>PAY WITH MPESA</h3>
+          <p>Enter your Safaricom number and contribution amount. An STK prompt will be sent to your phone.</p>
+        </div>
+        <div class="mpesa-stk-panel">
+          <h3>Pay securely with M-Pesa</h3>
+          <p>Your contribution is recorded only after Safaricom confirms payment.</p>
+          <label for="mpesaPhone">M-Pesa phone number</label>
+          <input id="mpesaPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712345678">
+          <label for="mpesaAmount">Contribution amount (KSh)</label>
+          <input id="mpesaAmount" type="number" min="1" max="250000" step="1" inputmode="numeric" placeholder="e.g. 500">
+          <button id="mpesaPayButton" type="button" class="btn" onclick="requestRihulaMpesaPayment()">INVEST→</button>
+          <p id="mpesaPaymentStatus" role="status" aria-live="polite"></p>
+          <section id="mpesaReceiptPanel" class="r3-receipt-confirmed" hidden aria-live="polite">
+            <div class="r3-receipt-confirmed-icon" aria-hidden="true">✓</div>
+            <div class="r3-receipt-confirmed-copy">
+              <strong>Payment confirmed</strong>
+              <span id="mpesaReceiptReference">Receipt details are ready.</span>
+            </div>
+            <button type="button" class="r3-receipt-download" onclick="downloadLastRihulaMpesaReceipt()">Download receipt</button>
+          </section>
+        </div>
+        <div class="mpesa-actions">
+          <button onclick="copyMpesaNumber()" class="btn">📋 Copy Number</button>
+          <a href="tel:0743361713" class="btn">📞 Call Treasurer</a>
+          <a href="https://wa.me/254743361713" class="btn">💬 WhatsApp</a>
+        </div>
+        <button type="button" class="rihula-slide-next" onclick="rihulaGoToContributionSlide(1)">View M-Pesa poster <span aria-hidden="true">←</span></button>
+      </section>
+
+      <section class="rihula-contribution-slide rihula-poster-slide" aria-label="M-Pesa poster and payment instructions">
+        <div class="rihula-slide-heading">
+          <span class="rihula-slide-kicker">PAYMENT GUIDE</span>
+          <h3>M-Pesa instructions</h3>
+          <p>Keep this guide handy when making a manual payment.</p>
+        </div>
+        <a href="images/mpesa-poster.jpg" target="_blank" rel="noopener" class="rihula-poster-link">
+          <img src="images/mpesa-poster.jpg" alt="Safaricom M-Pesa payment instructions. Send money to 0743361713." class="mpesa-poster" loading="lazy">
+        </a>
+        <div class="rihula-poster-number">
+          <span>RIHULA M-PESA RECEIVER</span>
+          <strong>0743 361 713</strong>
+          <button type="button" class="btn" onclick="copyMpesaNumber()">📋 Copy receiver number</button>
+        </div>
+        <button type="button" class="rihula-slide-next" onclick="rihulaGoToContributionSlide(0)"><span aria-hidden="true">→</span> Return to payment form</button>
+      </section>
+    </div>
+    <div class="rihula-carousel-footer">
+      <div class="rihula-carousel-dots" role="group" aria-label="Choose contribution screen">
+        <button type="button" class="active" aria-label="Payment form" aria-pressed="true" onclick="rihulaGoToContributionSlide(0)"></button>
+        <button type="button" aria-label="M-Pesa poster" aria-pressed="false" onclick="rihulaGoToContributionSlide(1)"></button>
+      </div>
+      <span id="rihulaContributionHint">Swipe left to view the M-Pesa poster</span>
+    </div>
+
+</div>
+        
+<div id="chatScreen" class="chat-screen" style="display:none;">
+
+    <div class="chat-topbar">
+        <button onclick="showDashboard()" class="back-btn" aria-label="Back">←</button>
+        <div class="chat-title-wrap">
+            <img src="images/logo.jpg" class="chat-title-avatar" alt="RIHULA">
+            <div class="chat-title-main">
+                <strong>Community Chat</strong>
+                <small id="chatOnlineSummary">Association members</small>
+            </div>
+        </div>
+        <button type="button" class="chat-top-action" onclick="loadMessages();loadOnlineMembers();" aria-label="Refresh chat">↻</button>
+    </div>
+
+    <div id="onlineMembers" class="online-members" aria-label="Association members"></div>
+
+    <div id="chatMessages" class="chat-container" aria-live="polite"></div>
+
+    <div class="chat-input-area">
+        <button id="recordBtn" type="button" onclick="startRecording()" aria-label="Record voice">🎤</button>
+        <textarea id="chatMessage" rows="1" maxlength="2000" placeholder="Type a message..." aria-label="Type a message"></textarea>
+        <button type="button" onclick="sendMessage()" class="send-btn" aria-label="Send message">➤</button>
+    </div>
+
+</div>
+
+<div id="aiScreen" style="display:none;">
+
+    <button onclick="showDashboard()" class="btn">
+        ← Back
+    </button>
+
+    <h2>AI Assistant</h2>
+
+    <div id="aiMessages" class="chat-container"></div>
+
+    <div class="chat-input-area">
+
+        <textarea
+            id="aiInput"
+            placeholder="Ask me anything...">
+        </textarea>
+
+        <button onclick="askAI()">
+            Send
+        </button>
+
+    </div>
+</div>
+
+
+    
+<nav class="bottom-nav" aria-label="Member navigation">
+    <button type="button" onclick="showDashboard()" class="nav-item is-active" aria-label="Home" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span>
+    </button>
+    <button type="button" onclick="showContribute()" class="nav-item" aria-label="Finance">
+        <span class="nav-icon" aria-hidden="true">◈</span><span>Finance</span>
+    </button>
+    <button type="button" onclick="showDashboard(); document.getElementById('myRank').scrollIntoView({behavior:'smooth',block:'center'});" class="nav-item" aria-label="Ranks">
+        <span class="nav-icon" aria-hidden="true">♜</span><span>Ranks</span>
+    </button>
+    <button type="button" onclick="showHistory()" class="nav-item" aria-label="History">
+        <span class="nav-icon" aria-hidden="true">↻</span><span>History</span>
+    </button>
+    <button type="button" onclick="showProfile()" class="nav-item" aria-label="Profile">
+        <span class="nav-icon" aria-hidden="true">◉</span><span>Profile</span>
+    </button>
+</nav>
+
+<div id="messageMenu" class="message-menu">
+
+    <div onclick="deleteSelectedMessage()">
+        🗑 Delete Message
+    </div>
+
+    <div onclick="copySelectedMessage()">
+        📋 Copy Message
+    </div>
+
+    <div onclick="closeMessageMenu()">
+        ❌ Cancel
+    </div>
+
+</div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.3" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.103.3/dist/umd/supabase.js'"></script>
+<script src="supabase.js?v=20260901-password-current"></script>
+<script src="rihula-db-guard.js?v=20260826-0835"></script>
+<script src="custom-auth.js?v=20260901-password-current"></script>
+<link rel="stylesheet" href="member-rank-colors.css?v=20261205-v2">
+<script src="finance.js?v=20261205-rank-colors-v2"></script>
+<script src="ai.js?v=20260826-0835"></script>
+
+
+<script>
+function openRihulaProfilePanel(name) {
+  const menu = document.getElementById('profileMenu');
+  if (menu) menu.hidden = true;
+  document.querySelectorAll('#profileScreen .profile-panel').forEach(panel => panel.hidden = true);
+  const target = document.getElementById('profilePanel-' + name);
+  if (target) { target.hidden = false; target.scrollIntoView({behavior:'smooth', block:'start'}); }
+}
+function closeRihulaProfilePanel() {
+  document.querySelectorAll('#profileScreen .profile-panel').forEach(panel => panel.hidden = true);
+  const menu = document.getElementById('profileMenu');
+  if (menu) { menu.hidden = false; menu.scrollIntoView({behavior:'smooth', block:'start'}); }
+}
+</script>
+<script src="member.js?v=20261204-profile-v1"></script>
+<script src="v22.js?v=20260826-0835"></script>
+
+<div id="memberStatusPopup" class="member-status-popup">
+
+    <div class="member-status-card">
+
+        <img id="popupPhoto" class="popup-photo">
+
+        <h3 id="popupName"></h3>
+
+        <p id="popupStatus"></p>
+
+        <button onclick="closeMemberStatus()">Close</button>
+
+    </div>
+
+</div>
+
+
+<script src="achievements.js?v=20260826-0835"></script>
+<script src="rihula-v3-ui.js?v=20260826-0835"></script>
+<script src="member-operations.js?v=20261130-v1"></script>
+
+<script>
+(function(){
+  const track=document.getElementById('rihulaContributionCarousel');
+  if(!track)return;
+  const dots=Array.from(document.querySelectorAll('.rihula-carousel-dots button'));
+  const hint=document.getElementById('rihulaContributionHint');
+  function activeSlide(){const index=Math.round(track.scrollLeft/Math.max(track.clientWidth,1));dots.forEach((dot,i)=>{dot.classList.toggle('active',i===index);dot.setAttribute('aria-pressed',i===index?'true':'false');});if(hint)hint.textContent=index===0?'Swipe left to view the M-Pesa poster':'Swipe right to return to the payment form';}
+  window.rihulaGoToContributionSlide=function(index){track.scrollTo({left:index*track.clientWidth,behavior:'smooth'});};
+  track.addEventListener('scroll',()=>window.requestAnimationFrame(activeSlide),{passive:true});
+  window.addEventListener('resize',activeSlide);
+  activeSlide();
+})();
+(function(){
+  const nav=document.querySelector('.bottom-nav');
+  if(!nav)return;
+  nav.addEventListener('click',function(event){
+    const item=event.target.closest('.nav-item');
+    if(!item)return;
+    nav.querySelectorAll('.nav-item').forEach(function(button){
+      button.classList.remove('is-active');
+      button.removeAttribute('aria-current');
+    });
+    item.classList.add('is-active');
+    item.setAttribute('aria-current','page');
+  });
+})();
+</script>
+
+<style id="rihula-dedicated-profile-page">
+/* Hide only the shared profile header/menu. Never hide the parent card:
+   Personal, completion, preferences, goal and security panels are inside it. */
+body > *:not(#profileScreen) { display:none !important; }
+body #profileScreen {
+  display:block !important; width:100% !important; max-width:900px !important;
+  margin:0 auto !important; box-sizing:border-box !important;
+}
+body #profileScreen > button:first-child,
+body #profileScreen > h2 { display:none !important; }
+body #profileScreen > .card {
+  display:block !important; width:100% !important; max-width:100% !important;
+  margin:0 !important; padding:0 !important; border:0 !important;
+  box-shadow:none !important; background:transparent !important;
+  box-sizing:border-box !important;
+}
+body #profileScreen > .card > .profile-photo,
+body #profileScreen > .card > .upload-section,
+body #profileScreen > .card > .rihula-profile-identity,
+body #profileScreen > .card > #profileMenu,
+body #profileScreen #profileMenu,
+body #profileScreen .rihula-profile-menu { display:none !important; }
+body #profileScreen .profile-panel { display:none !important; }
+body #profileScreen #profilePanel-personal,
+body #profileScreen #profilePanel-personal[hidden] {
+  display:block !important; width:100% !important; max-width:100% !important;
+  margin:0 auto !important; box-sizing:border-box !important;
+}
+body #profileScreen #profilePanel-personal .profile-panel-back {
+  display:inline-flex !important; align-items:center !important;
+  justify-content:center !important; margin:8px 0 18px !important;
+  padding:11px 18px !important; border:0 !important; border-radius:12px !important;
+  background:#087f5b !important; color:#fff !important; font-weight:700 !important;
+  text-decoration:none !important; cursor:pointer !important;
+}
+</style>
+
+</body>
+</html>
+<script id="RIHULA_PROFILE_PAGE_INIT">
+/* Load the current member's own profile data on each dedicated account page. */
+(function () {
+  function initRihulaDedicatedProfile() {
+    if (typeof window.showProfile === "function") {
+      window.showProfile().catch(function (error) {
+        console.warn("RIHULA profile details could not be refreshed:", error);
+      });
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initRihulaDedicatedProfile, { once: true });
+  } else {
+    initRihulaDedicatedProfile();
+  }
+})();
+</script>

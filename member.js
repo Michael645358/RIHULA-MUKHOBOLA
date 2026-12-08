@@ -24,7 +24,6 @@
             "My Savings history":"Historia ya Akiba Yangu",
             "Members":"Wanachama",
             "Leadership":"Uongozi",
-            "Announcements":"Matangazo",
             "Community Chat":"Mazungumzo ya Jumuiya",
             "My Account":"Akaunti Yangu",
             "YOUR RIHULA SPACE":"NAFASI YAKO YA RIHULA",
@@ -44,16 +43,13 @@
             "My goal":"Lengo langu",
             "RIHULA Updates 🔥":"Taarifa za RIHULA 🔥",
             "View all":"Angalia zote",
-            "Latest announcement":"Tangazo la hivi karibuni",
             "Welcome to RIHULA Mukhobola":"Karibu RIHULA Mukhobola",
             "Stay updated with contributions, meetings and association news.":"Endelea kupata taarifa kuhusu michango, mikutano na habari za chama.",
             "My Achievements":"Mafanikio Yangu",
             "Loading achievements...":"Inapakia mafanikio...",
             "Keep saving to unlock achievements.":"Endelea kuweka akiba ili kufungua mafanikio.",
-            "Notifications":"Arifa",
             "Back":"Rudi",
             "My Contribution History":"Historia ya Michango Yangu",
-            "Latest Announcements":"Matangazo ya Hivi Karibuni",
             "My Profile":"Wasifu Wangu",
             "Upload Profile Photo":"Pakia Picha ya Wasifu",
             "Tap to choose a photo. It uploads automatically.":"Gusa kuchagua picha. Itapakiwa kiotomatiki.",
@@ -84,7 +80,6 @@
             "Close":"Funga",
             "No transactions found.":"Hakuna miamala iliyopatikana.",
             "No members found.":"Hakuna wanachama waliopatikana.",
-            "No announcements yet.":"Hakuna matangazo bado.",
             "Loading...":"Inapakia...",
             "Language":"Lugha",
             "Choose your preferred language":"Chagua lugha unayopendelea",
@@ -217,23 +212,7 @@ async function loadMemberData() {
 
         user = data;
 
-        // Link this authenticated RIHULA member to OneSignal using the
-        // same Supabase Auth UUID targeted by the push Edge Function.
-        window.OneSignalDeferred = window.OneSignalDeferred || [];
-        if (typeof window.OneSignalDeferred.push === "function") {
-            window.OneSignalDeferred.push(async function (OneSignal) {
-                try {
-                    await OneSignal.login(String(authData.user.id));
-                    console.info("RIHULA: OneSignal member identity linked.");
-                } catch (oneSignalError) {
-                    console.warn(
-                        "RIHULA: OneSignal member identity could not be linked.",
-                        oneSignalError
-                    );
-                }
-            });
-        }
-
+        
         localStorage.setItem(
             "loggedUser",
             JSON.stringify(user)
@@ -285,10 +264,10 @@ document.getElementById("welcomeName").innerHTML = `
     }
 
     await loadContributionHistory(user.phone);
-    await loadAnnouncements();
-    await loadNotifications();
     await loadSavingsStats(user.phone);
+    await loadSavingsIntelligence(user.phone);
     await loadCollectionPeriods();
+    setupPersonalContributionAutoRefresh();
     if (typeof window.loadMyRank === "function") await window.loadMyRank();
    await loadGroupGoal(); 
    await loadContributionDayTotals();
@@ -325,7 +304,15 @@ loadMemberData();
 updateUnreadCount();
 updateOnlineStatus(true);
 if (typeof window.loadMyRank === "function") window.loadMyRank();
-showDashboard();
+
+/* Restore the requested member screen when returning from a dedicated
+   profile page. Without this check, the default dashboard overrides
+   member.html#profileScreen and sends the member Home. */
+if (window.location.hash === "#profileScreen") {
+    showProfile();
+} else {
+    showDashboard();
+}
 updateLastSeen();
 loadOnlineMembers();
 
@@ -360,8 +347,8 @@ function getRihulaMemberScreenIds() {
     return [
         "dashboardScreen",
         "historyScreen",
-        "announcementsScreen",
-        "profileScreen",
+"profileScreen",
+        "accountServicesScreen",
         "leadersScreen",
         "groupMembersScreen",
         "groupGoalScreen",
@@ -398,6 +385,19 @@ function openMemberScreen(id, addHistory = true) {
     screen.style.display = "block";
     screen.classList.add("active");
 
+    document.querySelectorAll(".bottom-nav .nav-item").forEach(function (item) {
+        item.classList.remove("is-active");
+        item.removeAttribute("aria-current");
+    });
+    const navMap = { dashboardScreen: 0, historyScreen: 3, profileScreen: 4 };
+    if (Object.prototype.hasOwnProperty.call(navMap, id)) {
+        const activeItem = document.querySelectorAll(".bottom-nav .nav-item")[navMap[id]];
+        if (activeItem) {
+            activeItem.classList.add("is-active");
+            activeItem.setAttribute("aria-current", "page");
+        }
+    }
+
     /* Keep Android/browser Back navigation working. */
     if (addHistory && !window.__rihulaHandlingPopState) {
         const state = { rihulaScreenId: id };
@@ -411,6 +411,12 @@ function openMemberScreen(id, addHistory = true) {
 
 function showHistory() {
     openMemberScreen("historyScreen");
+    try {
+        const user = JSON.parse(localStorage.getItem("loggedUser") || "null") || {};
+        if (user.phone) loadContributionHistory(user.phone);
+    } catch (error) {
+        console.warn("RIHULA history refresh skipped:", error);
+    }
 }
 
 
@@ -427,8 +433,17 @@ async function showProfile() {
         localStorage.setItem("loggedUser", JSON.stringify(user));
     }
 
-    document.getElementById("passwordnName").innerText = user.name || "Member";
-    document.getElementById("profileScreenPhone").innerText = user.phone || "";
+    const nameHeading = document.getElementById("passwordnName");
+    if (nameHeading) nameHeading.textContent = user.name || "Member";
+    const phoneHeading = document.getElementById("profileScreenPhone");
+    if (phoneHeading) phoneHeading.textContent = user.phone || "";
+    const nameInput = document.getElementById("profileNameInput");
+    if (nameInput) nameInput.value = user.name || "";
+    const phoneInput = document.getElementById("profilePhoneReadonly");
+    if (phoneInput) phoneInput.value = user.phone || "";
+    const memberId = user.member_id || user.memberId || user.membership_no || user.member_number || user.id || "Not assigned";
+    const memberIdNode = document.getElementById("profileMembershipId");
+    if (memberIdNode) memberIdNode.textContent = "Member ID: " + memberId;
 
     const status = document.getElementById("profileScreenStatus");
     if (status) {
@@ -446,6 +461,107 @@ async function showProfile() {
     if (image && user.photo_url) image.src = user.photo_url;
     const goal = document.getElementById("goalInput");
     if (goal) goal.value = user.goal || 5000;
+    updateRihulaProfileCompletion(user);
+    await loadPersonalCollectionSummary();
+    await loadSavingsStats(user.phone);
+    await loadSavingsIntelligence(user.phone);
+
+    // Keep the premium identity-card figures tied to the existing member savings data.
+    const savingsSource = document.getElementById("mySavings");
+    const goalSource = document.getElementById("goalAmount");
+    const savingsText = savingsSource ? savingsSource.textContent.trim() : "KSh 0";
+    const goalValue = Number(user.goal || 5000);
+    const savingsValue = Number(String(savingsText).replace(/[^0-9.]/g, "")) || 0;
+    const safeGoal = Number.isFinite(goalValue) && goalValue > 0 ? goalValue : 5000;
+    const percent = Math.min(100, Math.max(0, Math.round((savingsValue / safeGoal) * 100)));
+    const cardSavings = document.getElementById("profileCardSavings");
+    const cardGoal = document.getElementById("profileCardGoal");
+    const cardPercent = document.getElementById("profileCardProgressText");
+    const cardFill = document.getElementById("profileCardProgressFill");
+    if (cardSavings) cardSavings.textContent = savingsText || "KSh 0";
+    if (cardGoal) cardGoal.textContent = "KSh " + safeGoal.toLocaleString("en-KE");
+    if (cardPercent) cardPercent.textContent = percent + "%";
+    if (cardFill) cardFill.style.width = percent + "%";
+}
+
+
+function showAccountServices() {
+    openMemberScreen("accountServicesScreen");
+    try {
+        const user = JSON.parse(localStorage.getItem("loggedUser") || "null") || {};
+        if (user.phone) {
+            if (typeof loadPersonalCollectionSummary === "function") loadPersonalCollectionSummary();
+            if (typeof loadSavingsIntelligence === "function") loadSavingsIntelligence(user.phone);
+        }
+    } catch (error) {
+        console.warn("RIHULA account services refresh skipped:", error);
+    }
+}
+
+function updateRihulaProfileCompletion(user) {
+    user = user || {};
+    const language = localStorage.getItem("rihulaLanguage") || localStorage.getItem("language") || "en";
+    const checks = [
+        ["Full name", !!String(user.name || "").trim()],
+        ["Phone number", !!String(user.phone || "").trim()],
+        ["Profile photo", !!String(user.photo_url || "").trim()],
+        ["Savings goal", Number(user.goal || 0) > 0],
+        ["Language preference", !!language]
+    ];
+    const completed = checks.filter(item => item[1]).length;
+    const percent = Math.round(completed / checks.length * 100);
+    const percentNode = document.getElementById("profileCompletionPercent");
+    const fill = document.getElementById("profileCompletionFill");
+    const hint = document.getElementById("profileCompletionHint");
+    const list = document.getElementById("profileCompletionItems");
+    if (percentNode) percentNode.textContent = percent + "%";
+    if (fill) fill.style.width = percent + "%";
+    if (hint) hint.textContent = completed === checks.length ? "Your profile details are complete." : (checks.length - completed) + " item(s) left to complete your profile.";
+    if (list) {
+        list.replaceChildren();
+        checks.forEach(([label, done]) => {
+            const chip = document.createElement("span");
+            chip.className = done ? "done" : "";
+            chip.textContent = (done ? "✓ " : "○ ") + label;
+            list.appendChild(chip);
+        });
+    }
+}
+
+async function saveMemberProfileDetails() {
+    const user = JSON.parse(localStorage.getItem("loggedUser") || "null");
+    const input = document.getElementById("profileNameInput");
+    const button = document.getElementById("saveProfileDetailsButton");
+    const feedback = document.getElementById("profileDetailsStatus");
+    const name = String(input && input.value || "").trim().replace(/\s+/g, " ");
+    if (!user || !user.phone) {
+        if (feedback) feedback.textContent = "Please sign in again before updating your profile.";
+        return;
+    }
+    if (name.length < 2 || name.length > 100) {
+        if (feedback) feedback.textContent = "Enter a valid full name (2–100 characters).";
+        return;
+    }
+    if (button) { button.disabled = true; button.textContent = "Saving…"; }
+    if (feedback) feedback.textContent = "";
+    try {
+        const { data, error } = await db.from("members").update({ name }).eq("phone", user.phone).select("name, phone").single();
+        if (error) throw error;
+        user.name = data && data.name ? data.name : name;
+        localStorage.setItem("loggedUser", JSON.stringify(user));
+        const heading = document.getElementById("passwordnName");
+        const welcome = document.getElementById("welcomeName");
+        if (heading) heading.textContent = user.name;
+        if (welcome) welcome.textContent = "Welcome " + user.name;
+        if (feedback) feedback.textContent = "Your profile name has been updated.";
+        updateRihulaProfileCompletion(user);
+        if (typeof showPopup === "function") showPopup("Profile details updated successfully.", "success");
+    } catch (error) {
+        console.error("RIHULA profile update failed:", error);
+        if (feedback) feedback.textContent = error && error.message ? error.message : "Unable to update your profile. Please try again.";
+    } finally {
+        if (button) { button.disabled = false; button.textContent = "Save personal details"; }
+    }
 }
 
 function showLeaders() {
@@ -718,18 +834,14 @@ function getContributionCollectionDate(value) {
     if (Number.isNaN(date.getTime())) return null;
 
     const day = date.getDay(); // Sun=0 ... Sat=6
-    let daysBack;
 
-    // Saturday collection covers Saturday, Sunday, Monday and Tuesday.
-    if (day === 6 || day === 0 || day === 1 || day === 2) {
-        daysBack = day === 6 ? 0 : day + 1;
-    } else {
-        // Wednesday collection covers Wednesday, Thursday and Friday.
-        daysBack = day - 3;
-    }
+    // Requested RIHULA collection cycles:
+    // Thursday, Friday and Saturday belong to Saturday.
+    // Sunday, Monday, Tuesday and Wednesday belong to Wednesday.
+    const daysUntilCollection = day >= 4 ? 6 - day : 3 - day;
 
     const collectionDate = new Date(date);
-    collectionDate.setDate(collectionDate.getDate() - daysBack);
+    collectionDate.setDate(collectionDate.getDate() + daysUntilCollection);
     collectionDate.setHours(0, 0, 0, 0);
     return collectionDate;
 }
@@ -746,48 +858,60 @@ function formatContributionCollectionDate(value) {
         : "";
 }
 
+// Display the actual transaction timestamp in Kenya time on member history.
+// Keep the separate collection-date helper above for contribution scheduling.
+function formatActualContributionDate(value) {
+    if (!value) return "Date unavailable";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Date unavailable";
+    return new Intl.DateTimeFormat("en-KE", {
+        timeZone: "Africa/Nairobi",
+        weekday: "long",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    }).format(date);
+}
+
 async function loadContributionHistory(phone) {
+    const container = document.getElementById("historyOnlyContainer");
+    if (!container) return;
 
     try {
+        const memberPhone = String(phone || "").trim();
+        if (!memberPhone) throw new Error("Member phone number is missing.");
 
-        const { data: contributions, error: contributionError } =
-            await db
-                .from("contributions")
-                .select("amount, created_at")
-                .eq("member_phone", String(phone));
+        const [contributionResult, withdrawalResult] = await Promise.all([
+            db.from("contributions")
+                .select("id, amount, created_at")
+                .eq("member_phone", memberPhone),
+            db.from("withdrawals")
+                .select("id, amount, reason, created_at")
+                .eq("member_phone", memberPhone)
+        ]);
 
-        if (contributionError) {
-            console.error("Contribution history error:", contributionError);
-            return;
-        }
-
-        const { data: withdrawals, error: withdrawalError } =
-            await db
-                .from("withdrawals")
-                .select("amount, reason, created_at")
-                .eq("member_phone", String(phone));
-
-        if (withdrawalError) {
-            console.error("Withdrawal history error:", withdrawalError);
-            return;
-        }
+        if (contributionResult.error) throw contributionResult.error;
+        if (withdrawalResult.error) throw withdrawalResult.error;
 
         const history = [];
-
-        // Keep every contribution amount, but display it under its official
-        // collection day (Sat for Sat-Tue, Wed for Wed-Fri).
-        (contributions || []).forEach(item => {
+        (contributionResult.data || []).forEach(item => {
             history.push({
+                id: item.id,
+                reference: "RIH-C-" + (item.id != null ? item.id : new Date(item.created_at || Date.now()).getTime()),
                 type: "contribution",
                 amount: Number(item.amount || 0),
-                reason: "Contribution",
+                reason: "Savings contribution",
                 created_at: item.created_at,
                 collection_date: getContributionCollectionDate(item.created_at)
             });
         });
-
-        (withdrawals || []).forEach(item => {
+        (withdrawalResult.data || []).forEach(item => {
             history.push({
+                id: item.id,
+                reference: "RIH-W-" + (item.id != null ? item.id : new Date(item.created_at || Date.now()).getTime()),
                 type: "withdrawal",
                 amount: Number(item.amount || 0),
                 reason: item.reason || "Savings withdrawal",
@@ -796,56 +920,161 @@ async function loadContributionHistory(phone) {
             });
         });
 
-        history.sort((a, b) => {
-            const aDate = a.collection_date || new Date(a.created_at);
-            const bDate = b.collection_date || new Date(b.created_at);
-            return bDate - aDate;
+        history.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+        const totalContributions = history.filter(x => x.type === "contribution")
+            .reduce((sum, x) => sum + x.amount, 0);
+        const totalWithdrawals = history.filter(x => x.type === "withdrawal")
+            .reduce((sum, x) => sum + x.amount, 0);
+        const netSavings = totalContributions - totalWithdrawals;
+
+        container.replaceChildren();
+
+        const summary = document.createElement("section");
+        summary.className = "r3-finance-summary";
+        const summaryTitle = document.createElement("div");
+        summaryTitle.className = "r3-finance-summary-title";
+        summaryTitle.textContent = "Your savings overview";
+        summary.appendChild(summaryTitle);
+
+        const metrics = document.createElement("div");
+        metrics.className = "r3-finance-metrics";
+        [
+            ["Contributions", totalContributions, "positive"],
+            ["Withdrawals", totalWithdrawals, "negative"],
+            ["Net savings", netSavings, "balance"]
+        ].forEach(([label, amount, tone]) => {
+            const metric = document.createElement("div");
+            metric.className = "r3-finance-metric " + tone;
+            const caption = document.createElement("span");
+            caption.textContent = label;
+            const value = document.createElement("strong");
+            value.textContent = "KSh " + Number(amount).toLocaleString("en-KE", { maximumFractionDigits: 2 });
+            metric.append(caption, value);
+            metrics.appendChild(metric);
         });
+        summary.appendChild(metrics);
+        container.appendChild(summary);
 
-        const container = document.getElementById("historyOnlyContainer");
-        if (!container) return;
+        const listHeading = document.createElement("div");
+        listHeading.className = "r3-history-heading";
+        const heading = document.createElement("h3");
+        heading.textContent = "Transaction history";
+        const count = document.createElement("span");
+        count.textContent = history.length + (history.length === 1 ? " record" : " records");
+        listHeading.append(heading, count);
+        container.appendChild(listHeading);
 
-        if (history.length === 0) {
-            container.innerHTML = "<p>No savings activity yet.</p>";
+        if (!history.length) {
+            const empty = document.createElement("div");
+            empty.className = "r3-history-empty";
+            empty.textContent = "No savings activity yet. Your confirmed contributions and withdrawals will appear here.";
+            container.appendChild(empty);
             return;
         }
 
-        container.innerHTML = "";
-
         history.forEach(item => {
-            const date = item.type === "contribution"
-                ? formatContributionCollectionDate(item.created_at)
+            const card = document.createElement("article");
+            card.className = "r3-transaction-card " + item.type;
+
+            const icon = document.createElement("div");
+            icon.className = "r3-transaction-icon";
+            icon.textContent = item.type === "contribution" ? "+" : "−";
+            icon.setAttribute("aria-hidden", "true");
+
+            const details = document.createElement("div");
+            details.className = "r3-transaction-details";
+            const title = document.createElement("strong");
+            title.textContent = item.type === "contribution" ? "Contribution" : "Withdrawal";
+            const reason = document.createElement("span");
+            reason.textContent = item.reason;
+            const meta = document.createElement("small");
+            const dateValue = item.type === "contribution"
+                ? formatActualContributionDate(item.created_at)
                 : (item.created_at
-                    ? new Date(item.created_at).toLocaleDateString("en-GB")
-                    : "");
+                    ? new Intl.DateTimeFormat("en-KE", {
+                        timeZone: "Africa/Nairobi",
+                        weekday: "long",
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: true
+                    }).format(new Date(item.created_at))
+                    : "Date unavailable");
+            meta.textContent = dateValue + " · Ref: " + item.reference;
+            details.append(title, reason, meta);
 
-            if (item.type === "withdrawal") {
-                container.innerHTML += `
-                    <div class="card">
-                        <h3 style="color:#c0392b;">
-                            💸 -KSh ${item.amount.toLocaleString()}
-                        </h3>
-                        <p>${item.reason}</p>
-                        <small>${date}</small>
-                    </div>
-                `;
-            } else {
-                container.innerHTML += `
-                    <div class="card">
-                        <h3 style="color:#087f4f;">
-                            💰 +KSh ${item.amount.toLocaleString()}
-                        </h3>
-                        <p>Contribution • Collection day</p>
-                        <small>${date}</small>
-                    </div>
-                `;
-            }
+            const amount = document.createElement("strong");
+            amount.className = "r3-transaction-amount";
+            amount.textContent = (item.type === "contribution" ? "+ " : "− ") +
+                "KSh " + item.amount.toLocaleString("en-KE", { maximumFractionDigits: 2 });
+
+            const receiptButton = document.createElement("button");
+            receiptButton.type = "button";
+            receiptButton.className = "r3-transaction-receipt";
+            receiptButton.textContent = "Receipt ↓";
+            receiptButton.addEventListener("click", () => downloadRihulaTransactionReceipt({
+                memberName: (JSON.parse(localStorage.getItem("loggedUser") || "null") || {}).name || "Member",
+                memberPhone,
+                reference: item.reference,
+                type: item.type,
+                amount: item.amount,
+                date: item.created_at,
+                description: item.reason,
+                status: "Recorded in RIHULA"
+            }));
+
+            const right = document.createElement("div");
+            right.className = "r3-transaction-right";
+            right.append(amount, receiptButton);
+            card.append(icon, details, right);
+            container.appendChild(card);
         });
-
     } catch (error) {
         console.error("Savings history error:", error);
+        container.textContent = "Unable to load your transaction history. Please refresh and try again.";
     }
 }
+
+function downloadRihulaTransactionReceipt(record) {
+    if (!record || !record.reference || !Number.isFinite(Number(record.amount))) {
+        if (typeof showPopup === "function") showPopup("Receipt details are unavailable.", "error");
+        return;
+    }
+    const date = record.date ? new Date(record.date) : new Date();
+    const lines = [
+        "RIHULA MUKHOBOLA ASSOCIATION",
+        "MEMBER TRANSACTION RECORD",
+        "----------------------------------------",
+        "Transaction reference: " + record.reference,
+        "Member: " + (record.memberName || "Member"),
+        "Member phone: " + (record.memberPhone || "Not available"),
+        "Transaction type: " + (record.type === "withdrawal" ? "Withdrawal" : "Contribution"),
+        "Description: " + (record.description || "Member savings transaction"),
+        "Amount: KSh " + Number(record.amount).toLocaleString("en-KE", { maximumFractionDigits: 2 }),
+        "Date: " + (Number.isNaN(date.getTime()) ? "Not available" : date.toLocaleString("en-GB")),
+        "Record status: " + (record.status || "Recorded in RIHULA"),
+        "",
+        "This document confirms the transaction record stored in RIHULA.",
+        "For M-PESA confirmation, use the Safaricom M-PESA message/receipt.",
+        "----------------------------------------",
+        "RIHULA MUKHOBOLA"
+    ];
+    const blob = createSimplePdf(lines, "RIHULA TRANSACTION RECEIPT");
+    const safeRef = String(record.reference).replace(/[^a-z0-9_-]/gi, "_");
+    saveStatementPdf(blob, "RIHULA_Receipt_" + safeRef + ".pdf", null);
+}
+
+function downloadLastRihulaMpesaReceipt() {
+    const record = window.__rihulaLastConfirmedMpesaReceipt;
+    if (!record) {
+        if (typeof showPopup === "function") showPopup("No confirmed M-PESA receipt is available yet.", "error");
+        return;
+    }
+    downloadRihulaTransactionReceipt(record);
+}
+
 async function loadSavingsStats(phone) {
 
     try {
@@ -946,6 +1175,17 @@ async function loadSavingsStats(phone) {
         if (progressFill) {
             progressFill.style.width = percent + "%";
         }
+        const moneyLabel = value => "KSh " + Number(value || 0).toLocaleString("en-KE", { maximumFractionDigits: 2 });
+        const currentNode = document.getElementById("profileCurrentSavings");
+        const remainingNode = document.getElementById("profileGoalRemaining");
+        const goalFill = document.getElementById("profileGoalProgressFill");
+        const goalPercent = document.getElementById("profileGoalProgressText");
+        const goalTarget = document.getElementById("profileGoalTargetText");
+        if (currentNode) currentNode.textContent = moneyLabel(currentSavings);
+        if (remainingNode) remainingNode.textContent = moneyLabel(Math.max(goal - currentSavings, 0));
+        if (goalFill) goalFill.style.width = percent + "%";
+        if (goalPercent) goalPercent.textContent = percent + "% completed";
+        if (goalTarget) goalTarget.textContent = "Target: " + moneyLabel(goal);
 
         console.log("RIHULA PERSONAL SAVINGS", {
             phone: requestedPhone,
@@ -960,6 +1200,368 @@ async function loadSavingsStats(phone) {
         // Keep the last valid value on screen instead of replacing it with 0.
     }
 }
+
+async function loadSavingsIntelligence(phone) {
+    const metricsContainer = document.getElementById("savingsInsightMetrics");
+    const chartContainer = document.getElementById("savingsMonthlyChart");
+    if (!metricsContainer || !chartContainer) return;
+
+    const memberPhone = String(phone || "").trim();
+    if (!memberPhone || !window.db) return;
+
+    try {
+        const now = new Date();
+        const yearStart = new Date(now.getFullYear(), 0, 1);
+        const twelveMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+        const queryStart = yearStart < twelveMonthsAgo ? yearStart : twelveMonthsAgo;
+        const queryStartIso = queryStart.toISOString();
+
+        const [contributionResult, withdrawalResult] = await Promise.all([
+            db.from("contributions")
+                .select("amount, created_at")
+                .eq("member_phone", memberPhone)
+                .gte("created_at", queryStartIso)
+                .lte("created_at", now.toISOString()),
+            db.from("withdrawals")
+                .select("amount, created_at")
+                .eq("member_phone", memberPhone)
+                .gte("created_at", queryStartIso)
+                .lte("created_at", now.toISOString())
+        ]);
+
+        if (contributionResult.error) throw contributionResult.error;
+        if (withdrawalResult.error) throw withdrawalResult.error;
+
+        const contributions = (contributionResult.data || []).map(row => ({
+            amount: Number(row.amount || 0),
+            date: row.created_at ? new Date(row.created_at) : null,
+            type: "contribution"
+        })).filter(row => row.date && !Number.isNaN(row.date.getTime()) && Number.isFinite(row.amount));
+        const withdrawals = (withdrawalResult.data || []).map(row => ({
+            amount: Number(row.amount || 0),
+            date: row.created_at ? new Date(row.created_at) : null,
+            type: "withdrawal"
+        })).filter(row => row.date && !Number.isNaN(row.date.getTime()) && Number.isFinite(row.amount));
+
+        const allRecords = contributions.concat(withdrawals);
+        const sameMonth = date => date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+        const thisMonthContributions = contributions.filter(row => sameMonth(row.date)).reduce((sum, row) => sum + row.amount, 0);
+        const thisMonthWithdrawals = withdrawals.filter(row => sameMonth(row.date)).reduce((sum, row) => sum + row.amount, 0);
+        const yearContributions = contributions.filter(row => row.date.getFullYear() === now.getFullYear()).reduce((sum, row) => sum + row.amount, 0);
+        const yearWithdrawals = withdrawals.filter(row => row.date.getFullYear() === now.getFullYear()).reduce((sum, row) => sum + row.amount, 0);
+        const elapsedMonths = now.getMonth() + 1;
+        const monthlyAverage = yearContributions / elapsedMonths;
+        const thisMonthNet = thisMonthContributions - thisMonthWithdrawals;
+        const yearNet = yearContributions - yearWithdrawals;
+        const money = value => "KSh " + Number(value).toLocaleString("en-KE", { maximumFractionDigits: 2 });
+
+        metricsContainer.replaceChildren();
+        [
+            ["This month net", thisMonthNet, thisMonthNet < 0 ? "negative" : "positive"],
+            ["Year-to-date net", yearNet, yearNet < 0 ? "negative" : "positive"],
+            ["Avg. monthly contributions", monthlyAverage, "neutral"]
+        ].forEach(([label, amount, tone]) => {
+            const card = document.createElement("div");
+            card.className = "r4-insight-metric " + tone;
+            const caption = document.createElement("span");
+            caption.textContent = label;
+            const value = document.createElement("strong");
+            value.textContent = money(amount);
+            card.append(caption, value);
+            metricsContainer.appendChild(card);
+        });
+
+        const months = [];
+        for (let offset = 5; offset >= 0; offset--) {
+            const date = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+            months.push({
+                year: date.getFullYear(),
+                month: date.getMonth(),
+                label: date.toLocaleDateString("en-KE", { month: "short" }),
+                contributions: 0,
+                withdrawals: 0
+            });
+        }
+        allRecords.forEach(record => {
+            const month = months.find(item => item.year === record.date.getFullYear() && item.month === record.date.getMonth());
+            if (!month) return;
+            if (record.type === "contribution") month.contributions += record.amount;
+            else month.withdrawals += record.amount;
+        });
+
+        const maxValue = Math.max(1, ...months.flatMap(month => [month.contributions, month.withdrawals]));
+        chartContainer.replaceChildren();
+        months.forEach(month => {
+            const group = document.createElement("div");
+            group.className = "r4-month-column";
+            const bars = document.createElement("div");
+            bars.className = "r4-month-bars";
+            const contributionBar = document.createElement("div");
+            contributionBar.className = "r4-month-bar contribution";
+            contributionBar.style.height = Math.max(month.contributions > 0 ? 4 : 0, (month.contributions / maxValue) * 100) + "%";
+            contributionBar.title = "Contributions: " + money(month.contributions);
+            contributionBar.setAttribute("aria-label", "Contributions " + money(month.contributions));
+            const withdrawalBar = document.createElement("div");
+            withdrawalBar.className = "r4-month-bar withdrawal";
+            withdrawalBar.style.height = Math.max(month.withdrawals > 0 ? 4 : 0, (month.withdrawals / maxValue) * 100) + "%";
+            withdrawalBar.title = "Withdrawals: " + money(month.withdrawals);
+            withdrawalBar.setAttribute("aria-label", "Withdrawals " + money(month.withdrawals));
+            bars.append(contributionBar, withdrawalBar);
+            const label = document.createElement("span");
+            label.className = "r4-month-label";
+            label.textContent = month.label;
+            group.append(bars, label);
+            chartContainer.appendChild(group);
+        });
+
+        const summary = document.createElement("div");
+        summary.className = "r4-chart-summary";
+        summary.textContent = "This month: " + money(thisMonthContributions) + " contributed · " + money(thisMonthWithdrawals) + " withdrawn.";
+        chartContainer.appendChild(summary);
+    } catch (error) {
+        console.warn("RIHULA savings insights unavailable:", error);
+        metricsContainer.replaceChildren();
+        const message = document.createElement("p");
+        message.className = "r4-chart-loading";
+        message.textContent = "Savings insights are temporarily unavailable. Your existing savings balance is unchanged.";
+        metricsContainer.appendChild(message);
+        chartContainer.replaceChildren();
+        const chartMessage = document.createElement("p");
+        chartMessage.className = "r4-chart-loading";
+        chartMessage.textContent = "Monthly activity could not be loaded right now.";
+        chartContainer.appendChild(chartMessage);
+    }
+}
+
+async function downloadSavingsAnnualReport() {
+    const user = JSON.parse(localStorage.getItem("loggedUser") || "null") || {};
+    if (!user.phone) {
+        if (typeof showPopup === "function") showPopup("Unable to identify your member account.", "error");
+        return;
+    }
+
+    const isPwa = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+    let pwaWindow = null;
+    if (isPwa) pwaWindow = window.open("about:blank", "_blank");
+
+    try {
+        const year = new Date().getFullYear();
+        const yearStart = new Date(year, 0, 1).toISOString();
+        const [contributionResult, withdrawalResult] = await Promise.all([
+            db.from("contributions").select("amount, created_at").eq("member_phone", String(user.phone)).gte("created_at", yearStart).lte("created_at", new Date().toISOString()),
+            db.from("withdrawals").select("amount, created_at").eq("member_phone", String(user.phone)).gte("created_at", yearStart).lte("created_at", new Date().toISOString())
+        ]);
+        if (contributionResult.error) throw contributionResult.error;
+        if (withdrawalResult.error) throw withdrawalResult.error;
+
+        const monthRows = Array.from({ length: 12 }, (_, month) => ({
+            month,
+            contributions: 0,
+            withdrawals: 0
+        }));
+        const addRows = (rows, key) => (rows || []).forEach(row => {
+            const date = row.created_at ? new Date(row.created_at) : null;
+            const amount = Number(row.amount || 0);
+            if (!date || Number.isNaN(date.getTime()) || date.getFullYear() !== year || !Number.isFinite(amount)) return;
+            monthRows[date.getMonth()][key] += amount;
+        });
+        addRows(contributionResult.data, "contributions");
+        addRows(withdrawalResult.data, "withdrawals");
+
+        const totalContributions = monthRows.reduce((sum, row) => sum + row.contributions, 0);
+        const totalWithdrawals = monthRows.reduce((sum, row) => sum + row.withdrawals, 0);
+        const money = amount => "KSh " + Number(amount).toLocaleString("en-KE", { maximumFractionDigits: 2 });
+        const lines = [
+            "RIHULA MUKHOBOLA - PERSONAL SAVINGS REPORT",
+            "Report year: " + year,
+            "Member: " + String(user.name || "RIHULA member"),
+            "Phone: " + String(user.phone),
+            "Generated: " + new Date().toLocaleString("en-GB"),
+            "----------------------------------------------",
+            "TOTAL CONTRIBUTIONS: " + money(totalContributions),
+            "TOTAL WITHDRAWALS: " + money(totalWithdrawals),
+            "NET SAVINGS: " + money(totalContributions - totalWithdrawals),
+            "----------------------------------------------",
+            "MONTHLY BREAKDOWN"
+        ];
+        monthRows.forEach(row => {
+            const monthName = new Date(year, row.month, 1).toLocaleDateString("en-GB", { month: "long" });
+            lines.push(monthName + ": Contributed " + money(row.contributions) + " | Withdrawn " + money(row.withdrawals) + " | Net " + money(row.contributions - row.withdrawals));
+        });
+        lines.push("----------------------------------------------");
+        lines.push("This report summarizes transactions recorded in the RIHULA account.");
+        lines.push("For official M-PESA confirmation, retain your Safaricom message/receipt.");
+        lines.push("RIHULA MUKHOBOLA");
+
+        const blob = createSimplePdf(lines, "RIHULA PERSONAL SAVINGS REPORT");
+        saveStatementPdf(blob, "RIHULA_Savings_Report_" + year + ".pdf", pwaWindow);
+    } catch (error) {
+        if (pwaWindow && !pwaWindow.closed) pwaWindow.close();
+        console.error("RIHULA annual savings report error:", error);
+        if (typeof showPopup === "function") showPopup("Could not prepare your annual report. Please try again.", "error");
+    }
+}
+
+// Keep the personal contribution summary current when a contribution is
+// recorded from another screen/device. Realtime is used when enabled; the
+// visibility/focus refresh and 30-second fallback cover missed events.
+let rihulaPersonalContributionChannel = null;
+let rihulaPersonalContributionRefreshTimer = null;
+let rihulaPersonalContributionRefreshBusy = false;
+
+function setupPersonalContributionAutoRefresh() {
+    if (rihulaPersonalContributionChannel || !window.db) return;
+
+    try {
+        rihulaPersonalContributionChannel = window.db
+            .channel("rihula-personal-contribution-summary")
+            .on("postgres_changes", {
+                event: "*",
+                schema: "public",
+                table: "contributions"
+            }, () => {
+                refreshPersonalContributionSummary();
+                // Refresh anonymous Wednesday/Saturday totals from the RPC too.
+                if (typeof loadGroupGoal === "function") loadGroupGoal();
+            })
+            .subscribe();
+    } catch (error) {
+        console.warn("RIHULA contribution realtime subscription unavailable:", error);
+    }
+
+    if (!rihulaPersonalContributionRefreshTimer) {
+        rihulaPersonalContributionRefreshTimer = setInterval(() => {
+            if (!document.hidden) {
+                refreshPersonalContributionSummary();
+                if (typeof loadGroupGoal === "function") loadGroupGoal();
+            }
+        }, 30000);
+    }
+
+    if (!window.__rihulaContributionFocusRefreshBound) {
+        window.__rihulaContributionFocusRefreshBound = true;
+        window.addEventListener("focus", () => {
+            refreshPersonalContributionSummary();
+            if (typeof loadGroupGoal === "function") loadGroupGoal();
+        });
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) {
+                refreshPersonalContributionSummary();
+                if (typeof loadGroupGoal === "function") loadGroupGoal();
+            }
+        });
+    }
+}
+
+async function refreshPersonalContributionSummary() {
+    if (rihulaPersonalContributionRefreshBusy) return;
+    rihulaPersonalContributionRefreshBusy = true;
+    try {
+        await loadCollectionPeriods();
+        await loadPersonalCollectionSummary();
+    } finally {
+        rihulaPersonalContributionRefreshBusy = false;
+    }
+}
+
+// Personal collection tracker. This query is restricted to the signed-in
+// member's own phone number; group totals are never used in this card.
+async function loadPersonalCollectionSummary() {
+    const wednesdayEl = document.getElementById("personalWednesdayTotal");
+    const saturdayEl = document.getElementById("personalSaturdayTotal");
+    const allTimeEl = document.getElementById("personalAllTimeTotal");
+    const updatedEl = document.getElementById("personalCollectionUpdated");
+    if (!wednesdayEl || !saturdayEl || !allTimeEl) return;
+
+    const money = value => "KSh " + Number(value || 0).toLocaleString("en-KE", {
+        maximumFractionDigits: 2
+    });
+
+    try {
+        const user = JSON.parse(localStorage.getItem("loggedUser") || "null");
+        if (!user || !user.phone) {
+            wednesdayEl.textContent = "KSh 0";
+            saturdayEl.textContent = "KSh 0";
+            allTimeEl.textContent = "KSh 0";
+            if (updatedEl) updatedEl.textContent = "Sign in to view your personal collection totals.";
+            return;
+        }
+
+        const { data, error } = await db
+            .from("contributions")
+            .select("amount, created_at")
+            .eq("member_phone", String(user.phone));
+
+        if (error) throw error;
+
+        // Use Kenya calendar dates, independent of the phone's device timezone.
+        const kenyaDateKey = value => {
+            const parts = new Intl.DateTimeFormat("en-GB", {
+                timeZone: "Africa/Nairobi",
+                year: "numeric", month: "2-digit", day: "2-digit"
+            }).formatToParts(value);
+            const get = type => parts.find(part => part.type === type)?.value || "00";
+            return `${get("year")}-${get("month")}-${get("day")}`;
+        };
+        const dateFromKey = key => {
+            const [year, month, day] = key.split("-").map(Number);
+            return new Date(Date.UTC(year, month - 1, day, 12));
+        };
+        const keyFromDate = date => date.toISOString().slice(0, 10);
+        const shiftDateKey = (key, days) => {
+            const date = dateFromKey(key);
+            date.setUTCDate(date.getUTCDate() + days);
+            return keyFromDate(date);
+        };
+        const isoDay = key => {
+            const day = dateFromKey(key).getUTCDay(); // Sunday=0
+            return day === 0 ? 7 : day;
+        };
+
+        const todayKey = kenyaDateKey(new Date());
+        const todayIsoDay = isoDay(todayKey);
+        // The Wednesday collection closes on Wednesday; Sunday starts the next
+        // Sunday–Wednesday period. The Saturday collection closes on Saturday.
+        const currentWednesdayOffset = todayIsoDay === 7 ? 3 : 3 - todayIsoDay;
+        const currentSaturdayOffset = todayIsoDay === 7 ? 6 : 6 - todayIsoDay;
+        const currentWednesdayKey = shiftDateKey(todayKey, currentWednesdayOffset);
+        const currentSaturdayKey = shiftDateKey(todayKey, currentSaturdayOffset);
+
+        let wednesdayTotal = 0;
+        let saturdayTotal = 0;
+        let allTimeTotal = 0;
+
+        (data || []).forEach(row => {
+            const amount = Number(row.amount || 0);
+            if (!Number.isFinite(amount) || amount <= 0 || !row.created_at) return;
+            const contributionKey = kenyaDateKey(new Date(row.created_at));
+            const day = isoDay(contributionKey);
+            allTimeTotal += amount;
+
+            // Sunday–Wednesday belong to Wednesday; Thursday–Saturday belong to Saturday.
+            const collectionKey = day === 7 || day <= 3
+                ? shiftDateKey(contributionKey, day === 7 ? 3 : 3 - day)
+                : shiftDateKey(contributionKey, 6 - day);
+
+            if (collectionKey === currentWednesdayKey) wednesdayTotal += amount;
+            if (collectionKey === currentSaturdayKey) saturdayTotal += amount;
+        });
+
+        wednesdayEl.textContent = money(wednesdayTotal);
+        saturdayEl.textContent = money(saturdayTotal);
+        allTimeEl.textContent = money(allTimeTotal);
+        if (updatedEl) {
+            updatedEl.textContent = "Updated " + new Intl.DateTimeFormat("en-KE", {
+                timeZone: "Africa/Nairobi", hour: "2-digit", minute: "2-digit"
+            }).format(new Date()) + " · Kenya time";
+        }
+    } catch (error) {
+        console.error("RIHULA personal collection totals failed:", error);
+        if (updatedEl) updatedEl.textContent = "Could not refresh totals. Check your connection and try again.";
+    }
+}
+
+window.loadPersonalCollectionSummary = loadPersonalCollectionSummary;
 
 async function loadCollectionPeriods() {
     try {
@@ -1000,7 +1602,8 @@ async function loadCollectionPeriods() {
         // Load contribution rows and keep ONLY this member's rows.
         const { data, error } = await db
             .from("contributions")
-            .select("member_phone, amount, created_at");
+            .select("member_phone, amount, created_at")
+            .eq("member_phone", String(user.phone));
 
         if (error) {
             console.error(
@@ -1014,9 +1617,7 @@ async function loadCollectionPeriods() {
             return;
         }
 
-        const mine = (data || []).filter(row =>
-            normalizePhone(row.member_phone) === myPhone
-        );
+        const mine = data || [];
 
         const now = new Date();
 
@@ -1097,46 +1698,6 @@ function togglePasswordVisibility() {
 
     });
 
-}
-async function loadAnnouncements() {
-
-    const { data, error } = await db
-        .from("announcements")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-    if (error) return;
-
-    const container =
-document.getElementById("announcementsOnlyContainer");
-
-    if (!container) return;
-
-    container.innerHTML = "";
-
-    if (!data || data.length === 0) {
-        container.innerHTML = "<p>No announcements available.</p>";
-        return;
-    }
-
-    data.forEach(item => {
-
-        container.innerHTML += `
-        <div class="card">
-            <h3>${item.title}</h3>
-            <p>${item.message}</p>
-        </div>
-        `;
-    });
-
-    const latest = data[0];
-    const featuredTitle = document.getElementById("dashboardAnnouncementTitle");
-    const featuredMessage = document.getElementById("dashboardAnnouncementMessage");
-
-    if (latest) {
-        if (featuredTitle) featuredTitle.innerText = latest.title || "Latest announcement";
-        if (featuredMessage) featuredMessage.innerText = latest.message || "Check the announcements section for more information.";
-    }
 }
 async function uploadProfilePhoto() {
 
@@ -1550,6 +2111,7 @@ async function uploadProfilePhoto() {
         // SUCCESS
         // =================================
 
+        updateRihulaProfileCompletion(user);
         showPopup(
             "Profile photo updated successfully!",
             "success"
@@ -1619,6 +2181,7 @@ async function saveGoal() {
     }
 
     user.goal = goal;
+    updateRihulaProfileCompletion(user);
 
     localStorage.setItem(
         "loggedUser",
@@ -1628,6 +2191,7 @@ async function saveGoal() {
     showPopup("Goal updated successfully");
 
     loadSavingsStats(user.phone);
+    loadSavingsIntelligence(user.phone);
 }
 function scrollToBottom() {
     const container =
@@ -1879,44 +2443,6 @@ setInterval(() => {
 
 }, 5000);
 */
-async function loadNotifications() {
-
-    const { data, error } = await db
-        .from("notifications")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-    if (error) return;
-
-    const container =
-        document.getElementById("notificationsContainer");
-
-    if (!container) return;
-
-    container.innerHTML = "";
-
-    if (!data || data.length === 0) {
-        container.innerHTML =
-            "<p>No notifications available.</p>";
-        return;
-    }
-
-    data.forEach(item => {
-    container.innerHTML += `
-    <div class="card">
-        <h3>${item.title}</h3>
-        <p>${item.message}</p>
-
-        <button
-            class="btn delete-btn"
-            onclick="deleteNotification(${item.id})">
-            🗑 Delete
-        </button>
-
-    </div>
-    `;
-});
-}
 async function updateUnreadCount() {
     try {
         await window.waitForRihulaDb();
@@ -2231,78 +2757,12 @@ function cancelHold() {
     clearTimeout(holdTimer);
 }
 
-async function showAnnouncements() {
-    openMemberScreen("announcementsScreen");
-    const container = document.getElementById("announcementsOnlyContainer");
-    if (!container) return;
-    const { data, error } = await db.from("announcements").select("*").order("created_at", { ascending: false });
-    if (error) {
-        container.innerHTML = "<p>Failed to load announcements.</p>";
-        return;
-    }
-    container.innerHTML = (data || []).map(item => `
-        <article class="announcement">
-            <span class="date-badge">${new Date(item.created_at).toLocaleDateString()}</span>
-            <h3>${item.title || "Announcement"}</h3>
-            <p>${item.message || ""}</p>
-        </article>`).join("") || "<p>No announcements yet.</p>";
-}
 
-async function deleteNotification(id) {
-
-    const ok = await showConfirm("Delete this notification? This cannot be undone.", { title: "Delete notification", confirmText: "Delete", danger: true, icon: "🗑" });
-
-    if (!ok) return;
-
-    const { error } = await db
-        .from("notifications")
-        .delete()
-        .eq("id", id);
-
-    if (error) {
-        showPopup(error.message);
-        return;
-    }
-
-    loadNotifications();
-}
 
 // CONTRIBUTION REMINDER
 
-async function checkContributionReminder() {
-console.log("Reminder function running");
-    const user =
-        JSON.parse(localStorage.getItem("loggedUser"));
 
-    if (!user) return;
 
-    const today = new Date().getDate();
-
-    // remind every 25th
-    if (today >= 1) {
-
-        const container =
-document.getElementById("notificationsContainer");
-
-if(container){
-
-container.innerHTML =
-`
-<div class="card">
-<h3>🔔 Contribution Reminder</h3>
-<p>
-Today is contribution day.
-Minimum contribution is KSh 50.
-Please make your contribution before midnight.
-</p>
-</div>
-`
-+ container.innerHTML;
-
-}
-
-    }
-}
 function filterMembers() {
 
     const input = document
@@ -2440,6 +2900,22 @@ async function requestRihulaMpesaPayment() {
                 const status = String(tx.status || "").toLowerCase();
                 if (status === "success" || status === "successful" || status === "completed") {
                     const receipt = tx.mpesa_receipt ? " Receipt: " + tx.mpesa_receipt + "." : "";
+                    const loggedMember = JSON.parse(localStorage.getItem("loggedUser") || "null") || {};
+                    const officialReference = tx.mpesa_receipt || checkoutId;
+                    window.__rihulaLastConfirmedMpesaReceipt = {
+                        memberName: loggedMember.name || "Member",
+                        memberPhone: normalizedPhone,
+                        reference: "MPESA-" + officialReference,
+                        type: "contribution",
+                        amount: amount,
+                        date: new Date().toISOString(),
+                        description: "Confirmed M-PESA contribution",
+                        status: "Confirmed by Safaricom callback"
+                    };
+                    const receiptPanel = document.getElementById("mpesaReceiptPanel");
+                    const receiptReference = document.getElementById("mpesaReceiptReference");
+                    if (receiptPanel) receiptPanel.hidden = false;
+                    if (receiptReference) receiptReference.textContent = "Reference: " + officialReference;
                     setStatus("Payment received successfully!" + receipt + " Updating your RIHULA balances and goals...", "success");
                     if (typeof showPopup === "function") showPopup("M-PESA payment confirmed." + receipt, "success");
 
@@ -2457,7 +2933,10 @@ async function requestRihulaMpesaPayment() {
                             try { refreshTasks.push(loadContributionHistory(memberPhone)); } catch (_) {}
                         }
                         if (typeof window.refreshRihulaFinance === "function") refreshTasks.push(window.refreshRihulaFinance());
+                        if (typeof window.loadCollectionPeriods === "function") refreshTasks.push(window.loadCollectionPeriods());
+                        else { try { refreshTasks.push(loadCollectionPeriods()); } catch (_) {} }
                         if (memberPhone && typeof window.loadSavingsStats === "function") refreshTasks.push(window.loadSavingsStats(memberPhone));
+                        if (memberPhone && typeof window.loadSavingsIntelligence === "function") refreshTasks.push(window.loadSavingsIntelligence(memberPhone));
                         if (typeof window.loadGroupGoal === "function") refreshTasks.push(window.loadGroupGoal());
                         if (typeof window.loadContributionDayTotals === "function") refreshTasks.push(window.loadContributionDayTotals());
                         await Promise.allSettled(refreshTasks);
@@ -2666,7 +3145,7 @@ async function downloadStatement() {
 
         const { data: contributions, error: contributionError } = await db
             .from("contributions")
-            .select("amount, created_at")
+            .select("id, amount, created_at")
             .eq("member_phone", String(user.phone))
             .order("created_at", { ascending: true });
 
@@ -2674,35 +3153,26 @@ async function downloadStatement() {
 
         const { data: withdrawals, error: withdrawalError } = await db
             .from("withdrawals")
-            .select("amount, reason, created_at")
+            .select("id, amount, reason, created_at")
             .eq("member_phone", String(user.phone))
             .order("created_at", { ascending: true });
 
         if (withdrawalError) throw withdrawalError;
 
-        // Group contributions by the official collection day:
-        // Sat/Sun/Mon/Tue -> Saturday; Wed/Thu/Fri -> Wednesday.
-        const contributionGroups = new Map();
-        (contributions || []).forEach(item => {
-            const collectionDate = getContributionCollectionDate(item.created_at);
-            if (!collectionDate) return;
-            const key = [collectionDate.getFullYear(), collectionDate.getMonth() + 1, collectionDate.getDate()].join("-");
-            const existing = contributionGroups.get(key) || {
-                type: "Contribution",
-                amount: 0,
-                date: collectionDate,
-                reason: "Savings contribution"
-            };
-            existing.amount += Number(item.amount || 0);
-            contributionGroups.set(key, existing);
-        });
-
+        // Keep each database record individually traceable in the statement.
+        // Contributions still display their official collection day.
         const transactions = [
-            ...Array.from(contributionGroups.values()),
+            ...(contributions || []).map(item => ({
+                type: "Contribution",
+                amount: Number(item.amount || 0),
+                date: getContributionCollectionDate(item.created_at) || item.created_at,
+                reference: "RIH-C-" + item.id
+            })),
             ...(withdrawals || []).map(item => ({
                 type: "Withdrawal",
                 amount: Number(item.amount || 0),
                 date: item.created_at,
+                reference: "RIH-W-" + item.id,
                 reason: item.reason || "Savings withdrawal"
             }))
         ].sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -2736,7 +3206,7 @@ async function downloadStatement() {
                     ? formatContributionCollectionDate(item.date)
                     : new Date(item.date).toLocaleDateString("en-GB");
                 const sign = item.type === "Contribution" ? "+" : "-";
-                lines.push(`${date} | ${item.type} | ${sign}KSh ${item.amount.toLocaleString()}`);
+                lines.push(`${date} | ${item.type} | ${sign}KSh ${item.amount.toLocaleString()} | ${item.reference}`);
             });
         }
 
@@ -2776,3 +3246,8 @@ async function downloadStatement() {
     }
 }
 
+
+
+// Expose summary refresh for other RIHULA screens.
+window.loadCollectionPeriods = loadCollectionPeriods;
+window.refreshPersonalContributionSummary = refreshPersonalContributionSummary;

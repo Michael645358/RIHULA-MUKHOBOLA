@@ -114,14 +114,6 @@ window.onload = function () {
 
     loadGroupSavings();
     loadPendingMembers();
-if (typeof loadAnnouncements === "function") {
-    loadAnnouncements();
-}
-
-if (typeof loadAnnouncementsList === "function") {
-    loadAnnouncementsList();
-}
-
 if (typeof loadLeadership === "function") {
     loadLeadership();
 }

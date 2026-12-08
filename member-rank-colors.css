@@ -1,0 +1,24 @@
+/* RIHULA member rank palette reinforcement */
+#dashboardScreen .personal-summary-card.has-rank-color,
+#dashboardScreen .dashboard-rank .rank-card.has-rank-color {
+  background: var(--member-rank-gradient) !important;
+  border: 2px solid var(--member-rank-border) !important;
+  border-left: 7px solid var(--member-rank-color) !important;
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--member-rank-color) 22%, transparent) !important;
+}
+#dashboardScreen .has-rank-color .summary-label,
+#dashboardScreen .has-rank-color .summary-head h2,
+#dashboardScreen .has-rank-color h3,
+#dashboardScreen .has-rank-color p,
+#dashboardScreen .has-rank-color .summary-progress-row,
+#dashboardScreen .has-rank-color .summary-progress-row strong {
+  color: var(--member-rank-color) !important;
+}
+#dashboardScreen .personal-summary-card.has-rank-color .summary-pill {
+  color: var(--member-rank-color) !important;
+  background: var(--member-rank-soft) !important;
+  border: 1px solid var(--member-rank-border) !important;
+}
+#dashboardScreen .personal-summary-card.has-rank-color #progressFill {
+  background: var(--member-rank-gradient) !important;
+}

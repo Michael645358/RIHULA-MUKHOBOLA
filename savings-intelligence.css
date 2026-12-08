@@ -1,0 +1,30 @@
+/* RIHULA Stage 4 — personal savings intelligence */
+.r4-savings-intelligence{margin:18px 0 22px;padding:19px;border:1px solid #e1ece5;border-radius:22px;background:linear-gradient(145deg,#fff 0%,#f8fcf9 100%);box-shadow:0 10px 28px rgba(8,55,39,.055)}
+.r4-intelligence-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.r4-intelligence-heading h2{margin:5px 0 5px;color:#18392b;font-size:21px;font-weight:850}
+.r4-intelligence-heading p,.r4-trend-heading p{margin:0;color:#738178;font-size:12px;line-height:1.55}
+.r4-eyebrow{color:#0b8759;font-size:9px;font-weight:850;letter-spacing:1.15px}
+.r4-insight-mark{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:13px;background:#e7f6ed;color:#078252;font-size:21px;font-weight:900}
+.r4-insight-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:15px}
+.r4-insight-metric{display:flex;min-width:0;flex-direction:column;gap:8px;padding:13px 11px;border:1px solid #e8f0eb;border-radius:15px;background:#fff}
+.r4-insight-metric span{color:#718078;font-size:10px;font-weight:700;line-height:1.4}
+.r4-insight-metric strong{overflow-wrap:anywhere;color:#173d2d;font-size:clamp(12px,2vw,16px);font-weight:850}
+.r4-insight-metric.positive strong{color:#087f55}.r4-insight-metric.negative strong{color:#b54747}
+.r4-trend-panel{padding:15px 13px 12px;border:1px solid #e8f0eb;border-radius:17px;background:#fff}
+.r4-trend-heading h3{margin:0 0 4px;color:#20392d;font-size:15px;font-weight:800}
+.r4-chart-legend{display:flex;flex-wrap:wrap;gap:15px;margin:13px 0 8px;color:#77857d;font-size:10px}
+.r4-chart-legend span{display:inline-flex;align-items:center;gap:6px}.r4-chart-legend i{display:inline-block;width:9px;height:9px;border-radius:3px}
+.r4-legend-contribution{background:#0a9864}.r4-legend-withdrawal{background:#e49a8e}
+.r4-month-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;min-height:132px;padding-top:5px}
+.r4-month-column{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px}
+.r4-month-bars{display:flex;width:100%;height:100px;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid #e7eee9}
+.r4-month-bar{width:min(24px,38%);min-height:0;border-radius:6px 6px 2px 2px;transition:height .25s ease}
+.r4-month-bar.contribution{background:linear-gradient(180deg,#21b77d,#078252)}
+.r4-month-bar.withdrawal{background:linear-gradient(180deg,#f0b2a8,#d77d70)}
+.r4-month-label{color:#748178;font-size:10px;font-weight:700;text-transform:uppercase}
+.r4-chart-summary{grid-column:1/-1;margin-top:5px;padding-top:10px;border-top:1px solid #edf2ee;color:#65766c;font-size:11px;line-height:1.5}
+.r4-chart-loading{grid-column:1/-1;align-self:center;margin:10px 0;color:#7b8981;font-size:12px;line-height:1.5;text-align:center}
+.r4-insight-note{margin:11px 2px 0;color:#87938c;font-size:10px;line-height:1.5}
+@media(max-width:520px){.r4-savings-intelligence{padding:15px;border-radius:19px}.r4-insight-metrics{grid-template-columns:1fr;gap:7px}.r4-insight-metric{flex-direction:row;align-items:center;justify-content:space-between;padding:11px 12px}.r4-insight-metric strong{text-align:right}.r4-month-chart{gap:4px}.r4-month-bars{height:86px;gap:3px}.r4-month-label{font-size:9px}}
+.r4-annual-report-button{display:block;width:100%;margin-top:12px;padding:12px 14px;border:1px solid #cfe5d7;border-radius:13px;background:#eff8f2;color:#087f55;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:background .2s ease,transform .2s ease}
+.r4-annual-report-button:active{transform:scale(.99)}.r4-annual-report-button:focus-visible{outline:3px solid rgba(8,127,85,.25);outline-offset:2px}

@@ -1,0 +1,71 @@
+/*
+ * RIHULA Modern UI Polish
+ * Safe, additive enhancements. Existing page layouts, brand colors and workflows
+ * remain in control; this file improves consistency, accessibility and mobile use.
+ */
+:root {
+  --rihula-ink: #18352b;
+  --rihula-muted: #687a72;
+  --rihula-line: rgba(35, 76, 59, .12);
+  --rihula-surface: #ffffff;
+  --rihula-brand: #0f6b4f;
+  --rihula-brand-soft: #eaf5ef;
+  --rihula-radius: 16px;
+  --rihula-shadow: 0 10px 30px rgba(18, 55, 39, .07);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+img, video, canvas, svg { max-width: 100%; }
+button, input, select, textarea { font: inherit; }
+button, [role="button"], a { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
+:where(button, input, select, textarea, a, [tabindex]):focus-visible {
+  outline: 3px solid rgba(15, 107, 79, .34);
+  outline-offset: 3px;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  max-width: 100%;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea):not([type="range"]) {
+  border-radius: 11px;
+}
+:where(button) {
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(button:not(:disabled)):hover { filter: brightness(1.035); }
+}
+:where(button:not(:disabled)):active { transform: translateY(1px) scale(.99); }
+:where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+  cursor: not-allowed;
+  opacity: .65;
+}
+:where(.card, .stat-card, .dashboard-card, .member-card, .feature-card,
+       .admin-stat-card, .collection-card, .pochi-card) {
+  border-radius: var(--rihula-radius);
+}
+:where(.card, .stat-card, .dashboard-card, .member-card, .feature-card,
+       .admin-stat-card) {
+  box-shadow: var(--rihula-shadow);
+}
+:where(table) { max-width: 100%; }
+:where(th, td) { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  html { scroll-behavior: auto; }
+  :where(input, select, textarea) { font-size: 16px; }
+  :where(button) { min-height: 42px; }
+  :where(.table-responsive, .table-wrap, .admin-table-wrap) {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

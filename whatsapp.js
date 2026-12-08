@@ -65,16 +65,6 @@ Please make every effort to attend on time and participate in the discussions. Y
 
 Regards,
 RIHULA Mukhobola Association 💚`,
-    announcement: `Hello {name},
-
-📢 RIHULA Mukhobola Association has an important announcement for you.
-
-{meeting}
-
-Please take note of the information above and follow any instructions provided by the association. For clarification, kindly contact the RIHULA administration.
-
-Thank you.
-RIHULA Mukhobola Association 💚`,
     welcome: `Hello {name},
 
 Welcome to RIHULA Mukhobola Association! 🎉 We are pleased to have you as a member of our growing community.

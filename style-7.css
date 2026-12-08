@@ -5386,3 +5386,65 @@ body.r3-member-page {
         font-size: 14px;
     }
 }
+
+
+/* =========================================================
+   RIHULA PREMIUM DESIGN SYSTEM — November 2026
+   Deep navy • emerald • champagne gold • warm porcelain
+   UI-only layer: preserves existing application logic.
+   ========================================================= */
+:root{
+  --rp-ink:#14243a;--rp-navy:#101f35;--rp-navy-2:#1a3150;
+  --rp-emerald:#087f68;--rp-emerald-2:#0da184;--rp-gold:#d5ad62;
+  --rp-paper:#f5f7f8;--rp-white:#ffffff;--rp-muted:#718096;
+  --rp-line:rgba(20,36,58,.09);--rp-shadow:0 16px 42px rgba(20,36,58,.09);
+  --rp-radius:22px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--rp-paper);color:var(--rp-ink);font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;letter-spacing:.005em}
+header{background:linear-gradient(115deg,var(--rp-navy),#183b50 70%,#087f68);box-shadow:0 8px 28px rgba(10,28,47,.16)}
+nav a{transition:color .2s ease,opacity .2s ease}
+nav a:hover{color:#f0d49c;opacity:1}
+.hero{background:#10283c}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,22,38,.78),rgba(8,22,38,.24));pointer-events:none}
+.hero-content{position:relative;z-index:1}
+.hero h1,.hero h2{letter-spacing:-.035em;text-shadow:0 3px 22px rgba(0,0,0,.2)}
+.btn,button,.admin-tool,.admin-nav-item,.rihula-action{transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
+.btn{background:linear-gradient(135deg,var(--rp-gold),#f0d49c);color:#19283a;border:0;border-radius:14px;box-shadow:0 8px 20px rgba(213,173,98,.22);font-weight:800}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 25px rgba(213,173,98,.3)}
+.card,.admin-card,.member-card,.profile-card,.login-box,#historyContainer,.contact-card,.leader,.admin-panel-card,.admin-stat-card,.admin-tool,.personal-summary-card,.r3-quick-panel,.r3-member-spotlight,.achievements-section,.goal-main-card,.goal-summary{
+  border:1px solid var(--rp-line);border-radius:var(--rp-radius);box-shadow:var(--rp-shadow);background:var(--rp-white)
+}
+.card,.admin-panel-card,.admin-tool,.admin-stat-card,.personal-summary-card{transition:transform .22s ease,box-shadow .22s ease}
+.card:hover,.admin-tool:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(20,36,58,.13)}
+.card h3,.about h2,.admin-card h2,.admin-panel-card h2{color:var(--rp-emerald)}
+input,select,textarea{border:1px solid #dce4e9!important;border-radius:13px!important;background:#fff!important;color:var(--rp-ink)!important;min-height:46px}
+input:focus,select:focus,textarea:focus{outline:0!important;border-color:var(--rp-emerald)!important;box-shadow:0 0 0 4px rgba(8,127,104,.11)!important}
+footer{background:linear-gradient(120deg,#101f35,#183b50);color:#eaf0f5}
+.admin-sidebar,.admin-sidebar-inner{background:linear-gradient(180deg,#101f35,#17374a)!important}
+.admin-nav-item{border-radius:12px}
+.admin-nav-item:hover,.admin-nav-item.active{background:rgba(255,255,255,.12)!important;color:#f0d49c!important}
+.admin-topbar{background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--rp-line)}
+.admin-stat-card strong,.stat-card strong{color:var(--rp-emerald)}
+.r3-member-spotlight{background:radial-gradient(circle at 85% 15%,rgba(213,173,98,.35),transparent 28%),linear-gradient(120deg,#10223b,#135b59)!important;color:#fff!important;border:0!important;overflow:hidden}
+.r3-spotlight-kicker{color:#f0d49c!important;letter-spacing:.16em}
+.r3-spotlight-orb{background:rgba(255,255,255,.12)!important;color:#f0d49c!important}
+.r3-quick-panel{padding:20px!important}
+.r3-quick-grid button{border:1px solid var(--rp-line)!important;border-radius:17px!important;background:linear-gradient(145deg,#fff,#f5f9f8)!important;color:var(--rp-ink)!important}
+.r3-quick-grid button:hover{transform:translateY(-3px);border-color:rgba(8,127,104,.28)!important;box-shadow:0 12px 25px rgba(20,36,58,.08)}
+.summary-pill{background:#e6f5ef!important;color:#087f68!important}
+.summary-progress>div,#progressFill{background:linear-gradient(90deg,#087f68,#d5ad62)!important;border-radius:99px}
+.rank-card{border-radius:20px!important;background:linear-gradient(135deg,#fff,#f0f7f5)!important;border:1px solid var(--rp-line)}
+.r3-bottom-nav{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(18px);border-top:1px solid var(--rp-line)!important;box-shadow:0 -8px 28px rgba(20,36,58,.08)!important}
+.r3-bottom-nav button.active{color:var(--rp-emerald)!important}
+.r3-bottom-nav .r3-nav-icon{color:inherit}
+a{transition:color .2s ease}
+::selection{background:rgba(8,127,104,.18);color:var(--rp-navy)}
+@media(max-width:700px){
+  body{font-size:15px}
+  .hero h2{font-size:clamp(29px,8vw,42px)}
+  .cards{padding:28px 5%;gap:14px}
+  .card{padding:22px;border-radius:18px}
+  .r3-quick-panel{padding:15px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

@@ -68,7 +68,6 @@
      * initialize immediately.
      */
     if (initializeSupabase()) {
-        initializeOneSignal();
         return;
     }
 
@@ -106,7 +105,6 @@
             return;
         }
 
-        initializeOneSignal();
     };
 
 
@@ -124,50 +122,5 @@
 
 
     document.head.appendChild(fallbackScript);
-
-
-    /*
-     * OneSignal
-     */
-    function initializeOneSignal() {
-
-        window.OneSignalDeferred =
-            window.OneSignalDeferred || [];
-
-
-        if (
-            window.OneSignalDeferred &&
-            typeof window.OneSignalDeferred.push === "function"
-        ) {
-
-            window.OneSignalDeferred.push(
-                async function (OneSignal) {
-
-                    try {
-
-                        await OneSignal.init({
-                            appId:
-                                "453dc903-a736-4d52-b7e2-8b45f4f7da61",
-
-                            notifyButton: {
-                                enable: true
-                            }
-                        });
-
-                        console.info(
-                            "RIHULA: OneSignal initialized."
-                        );
-
-                    } catch (error) {
-
-                        console.warn(
-                            "RIHULA: OneSignal unavailable in this browser.",
-                            error
-                        );
-                    }
-                }
-            );
-        }
-    }
 
 })();
