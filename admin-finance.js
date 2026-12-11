@@ -168,7 +168,7 @@
 
   async function loadMembers() {
     const { data, error } = await db.from('members')
-      .select('auth_id,name,phone,status')
+      .select('auth_id,name,phone,status,is_member')
       .not('auth_id', 'is', null)
       .limit(1000);
     if (error) throw error;
@@ -177,7 +177,7 @@
     // recipient per authenticated account so one broadcast creates one row.
     const uniqueMembers = new Map();
     (data || []).forEach(member => {
-      if (!member.auth_id) return;
+      if (!member.auth_id || member.is_member !== true) return;
       if (['blocked', 'suspended', 'inactive', 'pending', 'rejected'].includes(String(member.status || 'active').toLowerCase())) return;
       if (!uniqueMembers.has(member.auth_id)) uniqueMembers.set(member.auth_id, member);
     });
@@ -241,9 +241,33 @@
       }));
       const { error } = await db.from('notifications').insert(payload);
       if (error) throw error;
-      $('notificationStatus').textContent = `Notification sent to ${targets.length} member${targets.length === 1 ? '' : 's'}.`;
+
+      // In-app records remain the source of truth. Push is a separate best-effort
+      // delivery and must never undo or duplicate the saved notification rows.
       $('notificationTitle').value = '';
       $('notificationMessage').value = '';
+      let pushStatus = 'Phone push could not be confirmed.';
+      try {
+        const { data: pushData, error: pushError } = await db.functions.invoke('send-rihula-push', {
+          body: {
+            member_auth_ids: targets.map(member => member.auth_id),
+            title,
+            message,
+            url: new URL('member.html', window.location.href).href
+          }
+        });
+        if (pushError) {
+          console.warn('RIHULA in-app notification saved, but phone push failed:', pushError);
+          pushStatus = 'Phone push failed: ' + (pushError.message || 'check the Supabase Edge Function and OneSignal secrets.');
+        } else {
+          pushStatus = `Phone push request accepted for ${Number(pushData?.recipient_count || targets.length)} member account(s). Each member must enable notifications on their phone.`;
+        }
+      } catch (pushError) {
+        console.warn('RIHULA in-app notification saved, but phone push failed:', pushError);
+        pushStatus = 'Phone push failed: ' + (pushError?.message || 'check the Supabase Edge Function and OneSignal secrets.');
+      }
+      $('notificationStatus').textContent =
+        `In-app notification saved for ${targets.length} member${targets.length === 1 ? '' : 's'}. ${pushStatus}`;
     } finally {
       notificationSendInProgress = false;
       button.disabled = false;

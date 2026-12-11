@@ -14,6 +14,7 @@
   }
   async function clearSession() {
     localStorage.removeItem(SESSION_KEY); localStorage.removeItem("loggedUser");
+    try { await window.RihulaPush?.logout?.(); } catch (_) {}
     try { await db.auth.signOut(); } catch (_) {}
   }
   function getSessionMember() { try { return JSON.parse(localStorage.getItem("loggedUser") || "null"); } catch (_) { return null; } }
