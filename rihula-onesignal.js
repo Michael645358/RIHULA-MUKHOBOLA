@@ -4,7 +4,7 @@
 
   const APP_ID = "526ea036-d4e4-44b7-9ae1-2469f5593831";
   const APP_SCOPE = new URL("./", window.location.href).pathname;
-  const SERVICE_WORKER_PATH = new URL("sw.js", window.location.href).pathname;
+  const SERVICE_WORKER_PATH = new URL("OneSignalSDKWorker.js", window.location.href).pathname;
   let oneSignal = null;
   let currentUserId = null;
   let panel = null;
