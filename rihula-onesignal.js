@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_ID = "9785cd9a-e4e0-432b-b63c-8115c8a3b833";
+  const APP_ID = "526ea036-d4e4-44b7-9ae1-2469f5593831";
   const APP_SCOPE = new URL("./", window.location.href).pathname;
   const SERVICE_WORKER_PATH = new URL("sw.js", window.location.href).pathname;
   let oneSignal = null;
