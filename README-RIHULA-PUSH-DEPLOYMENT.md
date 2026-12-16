@@ -16,7 +16,7 @@ Extract this ZIP into the root of the `RIHULA-MUKHOBOLA` GitHub repository, pres
 - Adds the PNG icon files already referenced by the web app manifest.
 
 ## Supabase secret
-The Edge Function requires `ONESIGNAL_REST_API_KEY` in Supabase Dashboard → Edge Functions → Secrets. Do not place this secret in browser code or send it in chat. Supabase provides its own URL and server-side secret environment. The OneSignal App ID is already in the patch: `9785cd9a-e4e0-432b-b63c-8115c8a3b833`.
+The Edge Function requires `ONESIGNAL_REST_API_KEY` in Supabase Dashboard → Edge Functions → Secrets. Do not place this secret in browser code or send it in chat. Supabase provides its own URL and server-side secret environment. The OneSignal App ID is already in the patch: `526ea036-d4e4-44b7-9ae1-2469f5593831`.
 
 ## Deploy
 1. Open the GitHub repository that publishes `https://michael645358.github.io/RIHULA-MUKHOBOLA/`.

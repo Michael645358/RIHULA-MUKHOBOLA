@@ -2680,12 +2680,13 @@ async function requestRihulaMpesaPayment() {
 }
 
 function copyMpesaNumber() {
-    const number = "0743361713";
+    // Manual payment details: RIHULA Buy Goods Till shown on the M-Pesa poster.
+    const number = "4278394";
 
     if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(number)
-            .then(() => showPopup("M-Pesa number copied.", "success"))
-            .catch(() => showPopup("Could not copy the number.", "error"));
+            .then(() => showPopup("M-Pesa Till number copied.", "success"))
+            .catch(() => showPopup("Could not copy the Till number.", "error"));
         return;
     }
 
@@ -2696,9 +2697,9 @@ function copyMpesaNumber() {
 
     try {
         document.execCommand("copy");
-        showPopup("M-Pesa number copied.", "success");
+        showPopup("M-Pesa Till number copied.", "success");
     } catch (error) {
-        showPopup("Could not copy the number.", "error");
+        showPopup("Could not copy the Till number.", "error");
     }
 
     temp.remove();
