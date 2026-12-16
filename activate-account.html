@@ -7,7 +7,6 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rihula-modern-design.css">
 <link rel="stylesheet" href="rihula-v3-ui.css">
-    <link rel="stylesheet" href="rihula-modern-polish.css?v=20261207-modern">
 </head>
 <body>
 
@@ -58,7 +57,7 @@
 </div>
 
 <script src="popups.js?v=20260826-0835"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.3" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.103.3/dist/umd/supabase.js'"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'"></script>
 <script src="supabase.js?v=20260826-0835"></script>
 <script src="rihula-db-guard.js?v=20260826-0835"></script>
 
@@ -96,34 +95,8 @@ async function activateAccount() {
     }
 
     try {
-        /* Make sure the old member exists before creating Auth */
-        const { data: oldMember, error: memberCheckError } = await db
-            .from("members")
-            .select("id, phone, email, auth_id")
-            .eq("phone", phone)
-            .maybeSingle();
-
-        if (memberCheckError) {
-            showPopup(
-                "Could not check member record:\n\n" +
-                memberCheckError.message,
-                "error"
-            );
-            return;
-        }
-
-        if (!oldMember) {
-            showPopup("No member was found with that phone number.", "error");
-            return;
-        }
-
-        if (oldMember.auth_id) {
-            showPopup(
-                "This member already has an email account. Use Email Login or Forgot Password.",
-                "warning"
-            );
-            return;
-        }
+        // Do not query the members table from an unauthenticated browser.
+        // The protected activation RPC verifies the member and old password.
 
         /* Create Supabase Auth account */
         const { data: authData, error: authError } =
@@ -133,7 +106,7 @@ async function activateAccount() {
         options: {
             emailRedirectTo:
                 new URL("auth-callback.html", window.location.href).href,
-            data: { phone: phone }
+            data: { phone: phone, rihula_flow: "legacy_activation" }
         }
     });
 
@@ -166,7 +139,7 @@ async function activateAccount() {
             showPopup(
                 "The email account was created, but linking failed:\n\n" +
                 rpcError.message +
-                "\n\nRun the V2.1 database fix SQL included with this project.",
+                "\n\nPlease apply the RIHULA authentication security patch SQL before trying again.",
                 "error"
             );
             return;

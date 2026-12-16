@@ -37,7 +37,7 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const secretKey = getSecretKey();
-  const oneSignalAppId = Deno.env.get("ONESIGNAL_APP_ID") || "9785cd9a-e4e0-432b-b63c-8115c8a3b833";
+  const oneSignalAppId = Deno.env.get("ONESIGNAL_APP_ID") || "526ea036-d4e4-44b7-9ae1-2469f5593831";
   const oneSignalApiKey = Deno.env.get("ONESIGNAL_REST_API_KEY");
 
   if (!supabaseUrl || !secretKey) {
