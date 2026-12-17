@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RIHULA Till Payments</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="rihula-modern-design.css">
+  <link rel="stylesheet" href="admin-till-payments.css?v=20261217-c2b">
+</head>
+<body class="admin-dashboard-page">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.3" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.103.3/dist/umd/supabase.js'"></script>
+  <script src="supabase.js"></script>
+  <script src="rihula-db-guard.js"></script>
+  <script src="admin-auth.js"></script>
+  <main class="till-wrap">
+    <header class="till-header">
+      <div>
+        <a class="till-back" href="admin.html">← Admin dashboard</a>
+        <p class="till-kicker">RIHULA • FINANCE</p>
+        <h1>Automatic Till Payments</h1>
+        <p class="till-subtitle">Review direct Buy Goods payments, match unmatched receipts and register Safaricom callback URLs.</p>
+      </div>
+      <button id="refreshTill" class="till-btn secondary" type="button">↻ Refresh</button>
+    </header>
+
+    <section class="till-stats" aria-label="Payment summary">
+      <article><span>All receipts</span><strong id="countAll">—</strong></article>
+      <article><span>Matched / credited</span><strong id="countCredited">—</strong></article>
+      <article><span>Needs matching</span><strong id="countUnmatched">—</strong></article>
+      <article><span>Needs review</span><strong id="countReview">—</strong></article>
+    </section>
+
+    <section class="till-card">
+      <div class="till-card-heading"><div><h2>Safaricom callback registration</h2><p>Register the C2B validation and confirmation URLs for Till <strong>4278394</strong>.</p></div><span class="till-pill">One-time setup</span></div>
+      <p class="till-warning">Only use this after the Daraja consumer key, consumer secret, Till number and callback token have been saved as Supabase Edge Function secrets. The server environment must also be set correctly to sandbox or production.</p>
+      <button id="registerCallbacks" class="till-btn" type="button">Register Till callbacks</button>
+      <p id="registerStatus" class="till-feedback" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="till-card">
+      <div class="till-list-heading"><div><h2>Incoming Till receipts</h2><p>Successful payments are credited automatically when one active member matches the payer's phone number.</p></div>
+        <select id="statusFilter" aria-label="Filter payments"><option value="all">All statuses</option><option value="unmatched">Unmatched</option><option value="review">Needs review</option><option value="credited">Credited</option></select>
+      </div>
+      <div id="tillFeedback" class="till-feedback" role="status" aria-live="polite">Loading Till payments…</div>
+      <div id="tillPayments" class="till-payment-list"></div>
+    </section>
+    <p class="till-footnote">Security: receipts are keyed by the unique Safaricom transaction ID. A receipt already received cannot credit a second contribution. Do not manually add a contribution for a receipt marked Credited.</p>
+  </main>
+  <script src="admin-till-payments.js?v=20261217-c2b"></script>
+</body>
+</html>
