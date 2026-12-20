@@ -2681,7 +2681,7 @@ async function requestRihulaMpesaPayment() {
 
 function copyMpesaNumber() {
     // Manual payment details: RIHULA Buy Goods Till shown on the M-Pesa poster.
-    const number = "4278394";
+    const number = "4537422";
 
     if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(number)
@@ -2806,6 +2806,93 @@ function createSimplePdf(lines, title) {
     return new Blob([pdf], { type: "application/pdf" });
 }
 
+function createRihulaSavingsStatementPdf(member, transactions, totals) {
+    const W = 595, H = 842, margin = 42;
+    const pages = [];
+    let commands = [];
+    let y = H - 42;
+    const esc = value => String(value ?? "").replace(/[^\x20-\x7E]/g, "?").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    const text = (x, yy, value, size=9, font="F1", color="0.16 0.22 0.18") => {
+        commands.push(`${color} rg BT /${font} ${size} Tf ${x} ${yy} Td (${esc(value)}) Tj ET`);
+    };
+    const rect = (x, yy, w, h, color) => commands.push(`${color} rg ${x} ${yy} ${w} ${h} re f`);
+    const line = (x1, yy, x2, color="0.84 0.88 0.85") => commands.push(`${color} RG 0.6 w ${x1} ${yy} m ${x2} ${yy} l S`);
+    const startPage = (continued=false) => {
+        commands = []; y = H - 42;
+        rect(0, H-112, W, 112, "0.07 0.34 0.19");
+        text(margin, H-52, "RIHULA MUKHOBOLA", 19, "F2", "1 1 1");
+        text(margin, H-72, "YOUTH ASSOCIATION  |  SAVINGS RECORDS", 8, "F1", "0.86 0.95 0.88");
+        text(margin, H-96, continued ? "MEMBER SAVINGS STATEMENT - CONTINUED" : "MEMBER SAVINGS STATEMENT", 11, "F2", "1 1 1");
+        y = H - 139;
+        if (!continued) {
+            text(margin, y, "MEMBER INFORMATION", 9, "F2", "0.07 0.34 0.19"); y -= 18;
+            text(margin, y, `Member: ${member.name || "Member"}`, 9); text(310, y, `Phone: ${member.phone || "-"}`, 9); y -= 16;
+            text(margin, y, `Generated: ${new Date().toLocaleDateString("en-GB")}`, 8, "F1", "0.38 0.43 0.39");
+            y -= 30;
+            text(margin, y, "SAVINGS SUMMARY", 9, "F2", "0.07 0.34 0.19"); y -= 16;
+            const cards = [
+                {x:margin, label:"TOTAL CONTRIBUTIONS", value:totals.contributions},
+                {x:margin+174, label:"TOTAL WITHDRAWALS", value:totals.withdrawals},
+                {x:margin+348, label:"NET SAVINGS", value:totals.balance}
+            ];
+            cards.forEach((c,i) => {
+                rect(c.x, y-47, 160, 43, i===2 ? "0.88 0.95 0.89" : "0.95 0.97 0.95");
+                text(c.x+9, y-20, c.label, 6.5, "F2", "0.30 0.38 0.32");
+                text(c.x+9, y-38, `KSh ${Number(c.value).toLocaleString("en-KE")}`, 10, "F2", i===2 ? "0.07 0.34 0.19" : "0.14 0.20 0.16");
+            });
+            y -= 70;
+        }
+        text(margin, y, "TRANSACTION HISTORY", 9, "F2", "0.07 0.34 0.19"); y -= 18;
+        rect(margin, y-5, W-2*margin, 22, "0.91 0.95 0.92");
+        text(margin+7, y+3, "DATE", 7, "F2", "0.07 0.34 0.19");
+        text(150, y+3, "DESCRIPTION", 7, "F2", "0.07 0.34 0.19");
+        text(365, y+3, "REFERENCE", 7, "F2", "0.07 0.34 0.19");
+        text(485, y+3, "AMOUNT", 7, "F2", "0.07 0.34 0.19");
+        y -= 20;
+    };
+    const finishPage = () => {
+        line(margin, 43, W-margin);
+        text(margin, 28, "RIHULA MUKHOBOLA ASSOCIATION  |  Computer-generated statement", 7, "F1", "0.42 0.47 0.43");
+        text(W-105, 28, `Page ${pages.length+1}`, 7, "F1", "0.42 0.47 0.43");
+        pages.push(commands.join("\n"));
+    };
+    startPage(false);
+    if (!transactions.length) text(margin+7, y, "No transactions found for this member.", 8);
+    transactions.forEach((item, index) => {
+        if (y < 75) { finishPage(); startPage(true); }
+        const date = item.type === "Contribution" ? formatContributionCollectionDate(item.date) : new Date(item.date).toLocaleDateString("en-GB");
+        const sign = item.type === "Contribution" ? "+" : "-";
+        const desc = item.type === "Withdrawal" && item.reason ? `Withdrawal - ${item.reason}` : item.type;
+        text(margin+7, y, date, 7.5);
+        text(150, y, desc.slice(0, 35), 7.5);
+        text(365, y, item.reference || "-", 7);
+        text(485, y, `${sign}KSh ${Number(item.amount).toLocaleString("en-KE")}`, 7.5, "F2", item.type === "Contribution" ? "0.07 0.34 0.19" : "0.55 0.20 0.16");
+        line(margin+5, y-8, W-margin-5, "0.90 0.92 0.90");
+        y -= 23;
+    });
+    finishPage();
+
+    const objects = [];
+    const add = body => { objects.push(body); return objects.length; };
+    const catalogId = add(""); const pagesId = add("");
+    const regularId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+    const boldId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+    const pageIds = [];
+    pages.forEach(content => {
+        const stream = content;
+        const contentId = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+        pageIds.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${regularId} 0 R /F2 ${boldId} 0 R >> >> /Contents ${contentId} 0 R >>`));
+    });
+    objects[catalogId-1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+    objects[pagesId-1] = `<< /Type /Pages /Kids [${pageIds.map(id=>`${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
+    let pdf = "%PDF-1.4\n%RIHULA\n"; const offsets=[0];
+    objects.forEach((obj,i)=>{ offsets.push(pdf.length); pdf += `${i+1} 0 obj\n${obj}\nendobj\n`; });
+    const xref=pdf.length; pdf += `xref\n0 ${objects.length+1}\n0000000000 65535 f \n`;
+    for(let i=1;i<offsets.length;i++) pdf += `${String(offsets[i]).padStart(10,"0")} 00000 n \n`;
+    pdf += `trailer\n<< /Size ${objects.length+1} /Root ${catalogId} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    return new Blob([pdf], {type:"application/pdf"});
+}
+
 function saveStatementPdf(blob, fileName, pwaWindow) {
     const pdfUrl = URL.createObjectURL(blob);
     const isPwa = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
@@ -2897,38 +2984,6 @@ async function downloadStatement() {
 
         const balance = totalContributions - totalWithdrawals;
 
-        const lines = [
-            "RIHULA MUKHOBOLA ASSOCIATION",
-            "MEMBER SAVINGS STATEMENT",
-            "",
-            `Member: ${user.name || "Member"}`,
-            `Phone: ${user.phone}`,
-            `Generated: ${new Date().toLocaleDateString("en-GB")}`,
-            "",
-            "TRANSACTION HISTORY",
-            ""
-        ];
-
-        if (!transactions.length) {
-            lines.push("No transactions found.");
-        } else {
-            transactions.forEach(item => {
-                const date = item.type === "Contribution"
-                    ? formatContributionCollectionDate(item.date)
-                    : new Date(item.date).toLocaleDateString("en-GB");
-                const sign = item.type === "Contribution" ? "+" : "-";
-                lines.push(`${date} | ${item.type} | ${sign}KSh ${item.amount.toLocaleString()} | ${item.reference}`);
-            });
-        }
-
-        lines.push(
-            "",
-            "SUMMARY",
-            `Total Contributions: KSh ${totalContributions.toLocaleString()}`,
-            `Total Withdrawals: KSh ${totalWithdrawals.toLocaleString()}`,
-            `NET SAVINGS: KSh ${balance.toLocaleString()}`
-        );
-
         const safeName = (user.name || "member")
             .replace(/[^a-z0-9]/gi, "_")
             .replace(/_+/g, "_")
@@ -2936,7 +2991,7 @@ async function downloadStatement() {
             .toLowerCase();
         const fileName = `RIHULA_Statement_${safeName || "member"}.pdf`;
 
-        const pdfBlob = createSimplePdf(lines, "MEMBER SAVINGS STATEMENT");
+        const pdfBlob = createRihulaSavingsStatementPdf(user, transactions, { contributions: totalContributions, withdrawals: totalWithdrawals, balance });
         saveStatementPdf(pdfBlob, fileName, pwaWindow);
 
         showPopup(
