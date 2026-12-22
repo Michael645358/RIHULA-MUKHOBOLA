@@ -257,10 +257,18 @@
           }
         });
         if (pushError) {
+          let detail = pushError.message || 'OneSignal did not accept the push request.';
+          try {
+            const responseBody = await pushError.context?.clone?.().json();
+            if (responseBody?.error) detail = responseBody.error;
+          } catch (_) {}
           console.warn('RIHULA in-app notification saved, but phone push failed:', pushError);
-          pushStatus = 'Phone push failed: ' + (pushError.message || 'check the Supabase Edge Function and OneSignal secrets.');
+          pushStatus = 'Phone push not sent: ' + detail;
+        } else if (pushData?.notification_id) {
+          const messageUrl = 'https://dashboard.onesignal.com/apps/526ea036-d4e4-44b7-9ae1-2469f5593831/push/' + encodeURIComponent(pushData.notification_id);
+          pushStatus = `OneSignal accepted the push for ${Number(pushData.targeted_member_count || targets.length)} member account(s). Delivery is not yet confirmed. Message: ${messageUrl}`;
         } else {
-          pushStatus = `Phone push request accepted for ${Number(pushData?.recipient_count || targets.length)} member account(s). Each member must enable notifications on their phone.`;
+          pushStatus = 'Phone push not confirmed: ' + (pushData?.error || 'OneSignal did not return a notification ID.');
         }
       } catch (pushError) {
         console.warn('RIHULA in-app notification saved, but phone push failed:', pushError);

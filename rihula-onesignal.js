@@ -76,7 +76,7 @@
     }
   }
 
-  async function identifyMember() {
+  async function identifyMember(force = false) {
     if (!oneSignal) return false;
     if (typeof window.waitForRihulaDb === "function") {
       try { await window.waitForRihulaDb(); } catch (_) {}
@@ -92,7 +92,7 @@
       return false;
     }
 
-    if (currentUserId !== data.user.id) {
+    if (force || currentUserId !== data.user.id) {
       await oneSignal.login(data.user.id);
       currentUserId = data.user.id;
     }
@@ -116,6 +116,9 @@
         throw new Error("Permission was not granted. Allow notifications for this website in Chrome settings.");
       }
       await oneSignal.User.PushSubscription.optIn();
+      // Re-apply the signed-in member identity after opt-in. This repairs
+      // devices that subscribed before they were linked to a RIHULA account.
+      await identifyMember(true);
       refreshPanel();
       if (!oneSignal.User?.PushSubscription?.optedIn) {
         setStatus("Permission is granted. Subscription is still completing; keep this page open briefly.");
@@ -149,9 +152,28 @@
           },
           getSubscription: () => oneSignal?.User?.PushSubscription || null
         };
-        OneSignal.User.PushSubscription.addEventListener("change", refreshPanel);
+        OneSignal.User.PushSubscription.addEventListener("change", () => {
+          refreshPanel();
+          if (OneSignal.User?.PushSubscription?.optedIn) {
+            identifyMember(true).catch(error => console.warn("RIHULA OneSignal identity refresh failed:", error));
+          }
+        });
         const identified = await identifyMember();
         if (!identified) return;
+
+        // Re-check identity when a member returns to RIHULA or their Supabase
+        // session changes, keeping OneSignal targeting tied to the auth UUID.
+        window.addEventListener("focus", () => {
+          identifyMember(true).catch(error => console.warn("RIHULA OneSignal identity refresh failed:", error));
+        });
+        window.db?.auth?.onAuthStateChange((event, session) => {
+          if (session?.user?.id) {
+            identifyMember(true).catch(error => console.warn("RIHULA OneSignal auth identity refresh failed:", error));
+          } else if (currentUserId) {
+            OneSignal.logout().catch(error => console.warn("RIHULA OneSignal logout failed:", error));
+            currentUserId = null;
+          }
+        });
       } catch (error) {
         console.error("RIHULA OneSignal initialization failed:", error);
       }
