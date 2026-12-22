@@ -295,7 +295,7 @@ async function logout() {
         }
     }
 
-    try { await window.RihulaPush?.logout?.(); } catch (e) { console.warn("OneSignal sign-out failed", e); }
+    try { await window.RihulaPush?.logout?.(); } catch (e) { console.warn("Webpushr sign-out cleanup failed", e); }
     try { await db.auth.signOut(); } catch (e) { console.warn("Supabase sign-out failed", e); }
     localStorage.removeItem("loggedUser");
     localStorage.removeItem("rihulaMemberSession");

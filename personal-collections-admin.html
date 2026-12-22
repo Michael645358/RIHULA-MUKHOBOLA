@@ -32,4 +32,6 @@ body{font-family:Arial,sans-serif;background:#f3f7f4;color:#183b2e;margin:0}.wra
  document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.status;document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x===b));load();}));$('refresh').addEventListener('click',load);$('entries').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b)decide(b.dataset.id,b.dataset.action);});init();
 })();
 </script>
+
+<script src="webpushr-site.js?v=20261222-webpushr-v1"></script>
 </body></html>

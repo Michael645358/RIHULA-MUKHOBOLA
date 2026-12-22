@@ -1,20 +1,21 @@
-/* RIHULA PWA + OneSignal Web Push service worker.
-   This file is served from /RIHULA-MUKHOBOLA/sw.js and owns that app subpath scope. */
+/* RIHULA combined PWA + Webpushr worker.
+   Webpushr is imported into this existing worker to avoid competing root-scope workers. */
 try {
-  importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
+  importScripts("https://cdn.webpushr.com/sw-server.min.js");
 } catch (error) {
-  // Keep the offline app shell installable if the OneSignal CDN is temporarily unavailable.
-  console.warn("RIHULA OneSignal worker library could not be loaded:", error);
+  // Keep the offline app shell installable if the Webpushr CDN is temporarily unavailable.
+  console.warn("RIHULA Webpushr worker library could not be loaded:", error);
 }
 
-const CACHE = "rihula-v27-2026-12-22-poster-cache-fix";
+const CACHE = "rihula-v29-2026-12-22-webpushr-worker";
 const CACHE_PREFIX = "rihula-";
 const CORE = [
   "./",
   "./index.html",
   "./offline.html",
   "./manifest.json",
-  "./rihula-onesignal.js",
+  "./webpushr-site.js",
+  "./rihula-webpushr.js",
   "./images/icon-192.png",
   "./images/icon-512.png"
 ];

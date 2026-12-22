@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#087f5b">
+  <title>RIHULA | Push Notification Test</title>
+  <link rel="stylesheet" href="rihula-modern-design.css">
+  <style>
+    body{margin:0;min-height:100vh;background:#f3f8f5;color:#17392e;font-family:Arial,sans-serif;display:grid;place-items:center;padding:20px;box-sizing:border-box}
+    .card{width:min(100%,520px);background:#fff;border:1px solid #dcebe3;border-radius:22px;padding:24px;box-shadow:0 16px 45px rgba(0,60,35,.09)}
+    h1{font-size:22px;margin:0 0 8px}.muted{color:#61776c;line-height:1.5}.status{margin:18px 0;padding:13px;border-radius:12px;background:#edf7f1;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+    button{width:100%;border:0;border-radius:13px;padding:15px;background:#087f5b;color:#fff;font-weight:800;font-size:15px;cursor:pointer}button:disabled{opacity:.6}
+    a{color:#087f5b;font-weight:700}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>RIHULA phone notification test</h1>
+    <p class="muted">Sign in to RIHULA first, subscribe through the Webpushr prompt, then use this page to send a test notification to your own account.</p>
+    <div id="status" class="status">Checking your RIHULA session…</div>
+    <button id="testBtn" type="button" disabled>Send test notification to my phone</button>
+    <p class="muted" style="margin-top:18px"><a href="member.html">Return to Member Dashboard</a></p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.3"></script>
+  <script src="supabase.js?v=20260901-password-current"></script>
+  <script src="rihula-db-guard.js?v=20260826-0835"></script>
+  <script src="webpushr-site.js?v=20261222-webpushr-v1"></script>
+  <script src="rihula-webpushr.js?v=20261222-webpushr-v1"></script>
+  <script>
+    (function(){
+      const status=document.getElementById('status');
+      const button=document.getElementById('testBtn');
+      async function ready(){
+        try{
+          if(window.waitForRihulaDb) await window.waitForRihulaDb();
+          const {data,error}=await window.db.auth.getUser();
+          if(error||!data?.user) throw new Error('Please sign in to RIHULA first.');
+          const result=await window.RihulaPush.identify();
+          if(!result?.linked) throw new Error('Your account is not an approved RIHULA member, or Webpushr identity is not ready.');
+          status.textContent='Signed in and linked to Webpushr. Browser notification permission: '+(('Notification' in window)?Notification.permission:'unsupported')+'. If you have not subscribed yet, accept the Webpushr prompt first.';
+          button.disabled=false;
+        }catch(error){status.textContent=error.message||String(error);}
+      }
+      button.addEventListener('click',async()=>{
+        button.disabled=true;status.textContent='Sending test notification…';
+        try{const result=await window.RihulaPush.testSelf();status.textContent=result.message+' Check your phone notification tray.';}
+        catch(error){status.textContent='Test failed: '+(error.message||String(error));}
+        finally{button.disabled=false;}
+      });
+      ready();
+    })();
+  </script>
+</body>
+</html>

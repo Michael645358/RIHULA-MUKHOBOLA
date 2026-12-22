@@ -178,7 +178,7 @@
     const uniqueMembers = new Map();
     (data || []).forEach(member => {
       if (!member.auth_id || member.is_member !== true) return;
-      if (['blocked', 'suspended', 'inactive', 'pending', 'rejected'].includes(String(member.status || 'active').toLowerCase())) return;
+      if (String(member.status || '').toLowerCase() !== 'approved') return;
       if (!uniqueMembers.has(member.auth_id)) uniqueMembers.set(member.auth_id, member);
     });
     members = Array.from(uniqueMembers.values());
@@ -248,31 +248,46 @@
       $('notificationMessage').value = '';
       let pushStatus = 'Phone push could not be confirmed.';
       try {
-        const { data: pushData, error: pushError } = await db.functions.invoke('send-rihula-push', {
-          body: {
-            member_auth_ids: targets.map(member => member.auth_id),
-            title,
-            message,
-            url: new URL('member.html', window.location.href).href
-          }
-        });
-        if (pushError) {
-          let detail = pushError.message || 'OneSignal did not accept the push request.';
-          try {
-            const responseBody = await pushError.context?.clone?.().json();
-            if (responseBody?.error) detail = responseBody.error;
-          } catch (_) {}
-          console.warn('RIHULA in-app notification saved, but phone push failed:', pushError);
-          pushStatus = 'Phone push not sent: ' + detail;
-        } else if (pushData?.notification_id) {
-          const messageUrl = 'https://dashboard.onesignal.com/apps/526ea036-d4e4-44b7-9ae1-2469f5593831/push/' + encodeURIComponent(pushData.notification_id);
-          pushStatus = `OneSignal accepted the push for ${Number(pushData.targeted_member_count || targets.length)} member account(s). Delivery is not yet confirmed. Message: ${messageUrl}`;
+        let accepted = 0;
+        const failures = [];
+        // Send individually because Webpushr custom-attribute delivery targets one Auth ID per request.
+        // Small batches avoid flooding the provider when an administrator selects all members.
+        for (let offset = 0; offset < targets.length; offset += 3) {
+          const batch = targets.slice(offset, offset + 3);
+          const results = await Promise.all(batch.map(async member => {
+            const { data: pushData, error: pushError } = await db.functions.invoke('webpushr-send-to-member', {
+              body: {
+                target_auth_id: member.auth_id,
+                title,
+                message,
+                target_url: new URL('member.html', window.location.href).href
+              }
+            });
+            if (pushError) {
+              let detail = pushError.message || 'Webpushr request failed.';
+              try {
+                const responseBody = await pushError.context?.clone?.().json();
+                if (responseBody?.error) detail = responseBody.error;
+              } catch (_) {}
+              return { ok: false, detail };
+            }
+            return pushData?.success ? { ok: true } : { ok: false, detail: pushData?.error || 'Webpushr did not accept the request.' };
+          }));
+          results.forEach(result => {
+            if (result.ok) accepted++;
+            else failures.push(result.detail);
+          });
+        }
+        if (accepted === targets.length) {
+          pushStatus = `Webpushr accepted push requests for ${accepted} member account(s). Delivery is not yet confirmed.`;
+        } else if (accepted > 0) {
+          pushStatus = `Webpushr accepted ${accepted} of ${targets.length} push request(s); ${failures.length} failed. First error: ${failures[0]}`;
         } else {
-          pushStatus = 'Phone push not confirmed: ' + (pushData?.error || 'OneSignal did not return a notification ID.');
+          pushStatus = 'Phone push not sent: ' + (failures[0] || 'check Webpushr secrets and Edge Functions.');
         }
       } catch (pushError) {
-        console.warn('RIHULA in-app notification saved, but phone push failed:', pushError);
-        pushStatus = 'Phone push failed: ' + (pushError?.message || 'check the Supabase Edge Function and OneSignal secrets.');
+        console.warn('RIHULA in-app notification saved, but Webpushr push failed:', pushError);
+        pushStatus = 'Phone push failed: ' + (pushError?.message || 'check the Webpushr Edge Function and secrets.');
       }
       $('notificationStatus').textContent =
         `In-app notification saved for ${targets.length} member${targets.length === 1 ? '' : 's'}. ${pushStatus}`;
