@@ -1,159 +1,101 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://michael645358.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
 };
 
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
+function reply(status: number, body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 
-function getSecretKey() {
-  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (legacy) return legacy;
-  const secretKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
-  if (secretKeys) {
-    try {
-      const parsed = JSON.parse(secretKeys);
-      return parsed.default || Object.values(parsed)[0];
-    } catch (_) {}
-  }
-  return null;
-}
-
-const RIHULA_BASE_URL = "https://michael645358.github.io/RIHULA-MUKHOBOLA/";
+const env = (name: string) => Deno.env.get(name)?.trim() ?? "";
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  if (req.method !== "POST") return reply(405, { error: "POST only." });
 
-  const authHeader = req.headers.get("Authorization");
-  if (!authHeader?.startsWith("Bearer ")) return json({ error: "Missing authorization" }, 401);
+  const authorization = req.headers.get("Authorization") || "";
+  const token = authorization.replace(/^Bearer\s+/i, "").trim();
+  if (!token) return reply(401, { error: "Administrator sign-in required." });
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const secretKey = getSecretKey();
-  const oneSignalAppId = Deno.env.get("ONESIGNAL_APP_ID") || "526ea036-d4e4-44b7-9ae1-2469f5593831";
-  const oneSignalApiKey = Deno.env.get("ONESIGNAL_REST_API_KEY");
-
-  if (!supabaseUrl || !secretKey) {
-    return json({ error: "Supabase function secrets are not configured" }, 500);
-  }
-  if (!oneSignalApiKey) {
-    return json({ error: "ONESIGNAL_REST_API_KEY is not configured in Supabase Edge Function secrets" }, 500);
-  }
-
-  const supabaseAdmin = createClient(supabaseUrl, secretKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
-
-  const token = authHeader.replace(/^Bearer\s+/i, "");
-  const { data: userData, error: userError } = await supabaseAdmin.auth.getUser(token);
-  if (userError || !userData?.user) return json({ error: "Invalid or expired session" }, 401);
-
-  const { data: admin, error: adminError } = await supabaseAdmin
-    .from("members")
-    .select("id, auth_id, is_admin, status")
-    .eq("auth_id", userData.user.id)
-    .maybeSingle();
-
-  if (adminError) return json({ error: adminError.message }, 500);
-  if (!admin || admin.is_admin !== true) return json({ error: "Admin access required" }, 403);
-
-  const adminStatus = String(admin.status || "").trim().toLowerCase();
-  if (["blocked", "suspended", "inactive"].includes(adminStatus)) {
-    return json({ error: "Admin account is not active" }, 403);
+  const supabaseUrl = env("SUPABASE_URL");
+  const publishableKey = env("SUPABASE_ANON_KEY") || env("SUPABASE_PUBLISHABLE_KEY");
+  const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
+  const webpushrKey = env("WEBPUSHR_API_KEY");
+  const webpushrAuthToken = env("WEBPUSHR_AUTH_TOKEN");
+  if (!supabaseUrl || !publishableKey || !serviceKey || !webpushrKey || !webpushrAuthToken) {
+    return reply(500, { error: "Server configuration is incomplete." });
   }
 
   let body: Record<string, unknown>;
-  try {
-    body = await req.json();
-  } catch (_) {
-    return json({ error: "Invalid JSON body" }, 400);
+  try { body = await req.json(); }
+  catch { return reply(400, { error: "Invalid JSON body." }); }
+
+  const title = String(body.title || "").trim();
+  const message = String(body.message || "").trim();
+  const targetUrl = String(body.target_url || "https://michael645358.github.io/RIHULA-MUKHOBOLA/admin-finance.html");
+  if (!title || title.length > 100 || !message || message.length > 255 ||
+      !targetUrl.startsWith("https://michael645358.github.io/RIHULA-MUKHOBOLA/")) {
+    return reply(400, { error: "Provide a valid title, message, and official RIHULA target URL." });
   }
 
-  const title = String(body.title || "RIHULA Notification").trim().slice(0, 120);
-  const message = String(body.message || "").trim().slice(0, 500);
-  if (!message) return json({ error: "message is required" }, 400);
-
-  let targetIds: string[] = [];
-  const requestedIds = body.member_auth_ids;
-  if (Array.isArray(requestedIds)) {
-    targetIds = [...new Set(requestedIds.map(value => String(value || "").trim()).filter(Boolean))];
-    if (!targetIds.length) return json({ error: "member_auth_ids must contain at least one member ID" }, 400);
-    if (targetIds.length > 1000) return json({ error: "A maximum of 1000 recipients is allowed per push request" }, 400);
-    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    if (targetIds.some(id => !uuidPattern.test(id))) return json({ error: "One or more member IDs are invalid" }, 400);
-  }
-
-  const memberPhone = String(body.member_phone || "").trim();
-  if (!targetIds.length && !memberPhone) {
-    return json({ error: "member_auth_ids or member_phone is required" }, 400);
-  }
-
-  let memberQuery = supabaseAdmin
-    .from("members")
-    .select("auth_id, name, phone, is_member, status");
-  if (targetIds.length) memberQuery = memberQuery.in("auth_id", targetIds);
-  else memberQuery = memberQuery.eq("phone", memberPhone);
-
-  const { data: memberRows, error: memberError } = await memberQuery;
-  if (memberError) return json({ error: memberError.message }, 500);
-
-  const blockedStatuses = ["blocked", "suspended", "inactive", "pending", "rejected"];
-  const eligible = (memberRows || []).filter(member =>
-    !!member.auth_id &&
-    member.is_member === true &&
-    !blockedStatuses.includes(String(member.status || "active").trim().toLowerCase())
-  );
-  const externalIds = [...new Set(eligible.map(member => String(member.auth_id)))];
-  if (!externalIds.length) return json({ error: "No active, authenticated RIHULA members were found for this push" }, 404);
-
-  let targetUrl = RIHULA_BASE_URL + "member.html";
-  try {
-    const candidate = new URL(String(body.url || "member.html"), RIHULA_BASE_URL);
-    if (candidate.origin !== new URL(RIHULA_BASE_URL).origin ||
-        !candidate.pathname.startsWith(new URL(RIHULA_BASE_URL).pathname)) {
-      return json({ error: "Notification URL must stay within the RIHULA website" }, 400);
-    }
-    targetUrl = candidate.href;
-  } catch (_) {
-    return json({ error: "Invalid notification URL" }, 400);
-  }
-
-  const oneSignalResponse = await fetch("https://api.onesignal.com/notifications?c=push", {
-    method: "POST",
-    headers: {
-      "Authorization": `Key ${oneSignalApiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      app_id: oneSignalAppId,
-      target_channel: "push",
-      include_aliases: { external_id: externalIds },
-      headings: { en: title },
-      contents: { en: message },
-      url: targetUrl,
-      name: `RIHULA: ${title}`,
-    }),
+  const authClient = createClient(supabaseUrl, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
   });
+  const { data: authData, error: authError } = await authClient.auth.getUser(token);
+  const caller = authData?.user;
+  if (authError || !caller?.id) return reply(401, { error: "Your session is invalid or expired." });
 
-  const providerBody = await oneSignalResponse.json().catch(() => ({}));
-  if (!oneSignalResponse.ok) {
-    console.error("OneSignal send failed", oneSignalResponse.status, providerBody);
-    return json({
-      error: "Push provider rejected the notification",
-      provider_status: oneSignalResponse.status,
-    }, 502);
+  const adminClient = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: callerRow, error: callerError } = await adminClient
+    .from("members").select("auth_id,is_admin,status").eq("auth_id", caller.id).maybeSingle();
+  if (callerError) return reply(500, { error: "Could not verify administrator permissions." });
+  const callerStatus = String(callerRow?.status || "").toLowerCase();
+  if (!callerRow || callerRow.is_admin !== true ||
+      ["blocked", "suspended", "inactive"].includes(callerStatus)) {
+    return reply(403, { error: "Only active RIHULA administrators can send admin alerts." });
   }
 
-  return json({
-    ok: true,
-    recipient_count: externalIds.length,
-    provider: providerBody,
+  const { data: admins, error: adminsError } = await adminClient
+    .from("members").select("auth_id,status").eq("is_admin", true);
+  if (adminsError) return reply(500, { error: "Could not load RIHULA administrators." });
+
+  const recipients = (admins || []).filter((admin) =>
+    !!admin.auth_id && !["blocked", "suspended", "inactive"].includes(String(admin.status || "").toLowerCase())
+  );
+  if (!recipients.length) return reply(200, { success: true, accepted: 0, failed: 0 });
+
+  let accepted = 0;
+  const failures: string[] = [];
+  for (const recipient of recipients) {
+    try {
+      const response = await fetch("https://api.webpushr.com/v1/notification/send/attribute", {
+        method: "POST",
+        headers: { webpushrKey, webpushrAuthToken, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title, message, target_url: targetUrl,
+          attribute: { RihulaAuthId: String(recipient.auth_id) },
+          name: "RIHULA admin contribution alert",
+          auto_hide: 1,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.ok && result.status !== "failure") accepted++;
+      else failures.push(String(recipient.auth_id));
+    } catch {
+      failures.push(String(recipient.auth_id));
+    }
+  }
+
+  return reply(accepted ? 200 : 502, {
+    success: accepted > 0,
+    accepted,
+    failed: failures.length,
   });
 });
