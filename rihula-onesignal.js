@@ -7,14 +7,10 @@
   const SERVICE_WORKER_PATH = new URL("sw.js", window.location.href).pathname;
   let oneSignal = null;
   let currentUserId = null;
+  let identifyInFlight = null;
   let panel = null;
   let enableButton = null;
   let statusText = null;
-
-  function getSavedMember() {
-    try { return JSON.parse(localStorage.getItem("loggedUser") || "null"); }
-    catch (_) { return null; }
-  }
 
   function setStatus(message) {
     if (statusText) statusText.textContent = message;
@@ -60,68 +56,122 @@
 
   function refreshPanel() {
     if (!oneSignal || !enableButton) return;
+
     const optedIn = !!oneSignal.User?.PushSubscription?.optedIn;
-    if (optedIn) {
+
+    if (optedIn && currentUserId) {
       enableButton.textContent = "Notifications enabled";
       enableButton.disabled = true;
-      setStatus("This phone is subscribed to RIHULA updates.");
-    } else if ("Notification" in window && Notification.permission === "denied") {
+      setStatus("This phone is subscribed and linked to your RIHULA account.");
+      return;
+    }
+
+    if (optedIn && !currentUserId) {
+      enableButton.textContent = "Link RIHULA account";
+      enableButton.disabled = false;
+      setStatus("This browser is subscribed, but the member account link is not confirmed. Tap to link it.");
+      return;
+    }
+
+    if ("Notification" in window && Notification.permission === "denied") {
       enableButton.textContent = "Permission blocked";
       enableButton.disabled = true;
       setStatus("Notifications are blocked. Open Chrome → Site settings → Notifications, allow RIHULA, then reload this page.");
-    } else {
-      enableButton.textContent = "Enable notifications";
-      enableButton.disabled = false;
-      setStatus("Receive important RIHULA updates on this phone.");
+      return;
     }
+
+    enableButton.textContent = "Enable notifications";
+    enableButton.disabled = false;
+    setStatus("Receive important RIHULA updates on this phone.");
   }
 
   async function identifyMember(force = false) {
     if (!oneSignal) return false;
-    if (typeof window.waitForRihulaDb === "function") {
-      try { await window.waitForRihulaDb(); } catch (_) {}
-    }
-    if (!window.db?.auth) return false;
+    if (identifyInFlight) return identifyInFlight;
 
-    const { data, error } = await window.db.auth.getUser();
-    if (error || !data?.user?.id) return false;
+    identifyInFlight = (async () => {
+      if (typeof window.waitForRihulaDb === "function") {
+        try { await window.waitForRihulaDb(); }
+        catch (error) {
+          console.warn("RIHULA database is not ready for push identity linking:", error);
+          return false;
+        }
+      }
 
-    const saved = getSavedMember();
-    if (saved?.auth_id && saved.auth_id !== data.user.id) {
-      console.warn("RIHULA saved member and Supabase session do not match; push identity was not linked.");
+      if (!window.db?.auth) return false;
+
+      // Supabase Auth is the source of truth. Do not block identity linking
+      // because old localStorage member data is stale or out of date.
+      const { data, error } = await window.db.auth.getUser();
+      const authUserId = data?.user?.id;
+      if (error || !authUserId) {
+        currentUserId = null;
+        refreshPanel();
+        return false;
+      }
+
+      // Confirm this authenticated account is a real RIHULA member before
+      // assigning its UUID as the OneSignal external_id.
+      const { data: member, error: memberError } = await window.db
+        .from("members")
+        .select("id, auth_id, is_member")
+        .eq("auth_id", authUserId)
+        .maybeSingle();
+
+      if (memberError || !member || member.is_member !== true || member.auth_id !== authUserId) {
+        console.warn("RIHULA member verification failed; OneSignal identity was not linked.", memberError);
+        currentUserId = null;
+        refreshPanel();
+        return false;
+      }
+
+      if (force || currentUserId !== authUserId) {
+        await oneSignal.login(String(authUserId));
+        currentUserId = authUserId;
+      }
+
+      renderPanel();
+      refreshPanel();
+      return true;
+    })();
+
+    try {
+      return await identifyInFlight;
+    } catch (error) {
+      console.warn("RIHULA OneSignal member identity could not be linked:", error);
       return false;
+    } finally {
+      identifyInFlight = null;
     }
-
-    if (force || currentUserId !== data.user.id) {
-      await oneSignal.login(data.user.id);
-      currentUserId = data.user.id;
-    }
-    renderPanel();
-    refreshPanel();
-    return true;
   }
 
   async function enableNotifications() {
-    if (!oneSignal) return;
+    if (!oneSignal || !enableButton) return;
     enableButton.disabled = true;
-    setStatus("Requesting notification permission…");
+    setStatus("Checking your RIHULA account and notification permission…");
+
     try {
       if (!("Notification" in window) || !("serviceWorker" in navigator)) {
         throw new Error("This browser does not support web push. Open RIHULA in Chrome on Android.");
       }
+
       if (Notification.permission !== "granted") {
         await oneSignal.Notifications.requestPermission();
       }
+
       if (Notification.permission !== "granted") {
         throw new Error("Permission was not granted. Allow notifications for this website in Chrome settings.");
       }
+
       await oneSignal.User.PushSubscription.optIn();
-      // Re-apply the signed-in member identity after opt-in. This repairs
-      // devices that subscribed before they were linked to a RIHULA account.
-      await identifyMember(true);
+      const identified = await identifyMember(true);
       refreshPanel();
-      if (!oneSignal.User?.PushSubscription?.optedIn) {
-        setStatus("Permission is granted. Subscription is still completing; keep this page open briefly.");
+
+      if (!identified) {
+        setStatus("Phone permission is enabled, but your RIHULA account could not be linked. Sign in again and retry.");
+        enableButton.disabled = false;
+      } else if (!oneSignal.User?.PushSubscription?.optedIn) {
+        setStatus("Your account is linked. Phone subscription is still completing; keep this page open briefly.");
         enableButton.disabled = false;
       }
     } catch (error) {
@@ -132,6 +182,7 @@
 
   async function initialize() {
     if (!("serviceWorker" in navigator)) return;
+
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     window.OneSignalDeferred.push(async function (OneSignal) {
       try {
@@ -140,7 +191,10 @@
           serviceWorkerPath: SERVICE_WORKER_PATH,
           serviceWorkerParam: { scope: APP_SCOPE }
         });
+
         oneSignal = OneSignal;
+        renderPanel();
+
         window.RihulaPush = {
           identify: identifyMember,
           enable: enableNotifications,
@@ -148,34 +202,41 @@
             if (oneSignal && currentUserId) {
               await oneSignal.logout();
               currentUserId = null;
+              refreshPanel();
             }
           },
           getSubscription: () => oneSignal?.User?.PushSubscription || null
         };
+
+        // Register recovery listeners before the first identity attempt. A
+        // failed first attempt must not prevent later retries.
         OneSignal.User.PushSubscription.addEventListener("change", () => {
           refreshPanel();
           if (OneSignal.User?.PushSubscription?.optedIn) {
             identifyMember(true).catch(error => console.warn("RIHULA OneSignal identity refresh failed:", error));
           }
         });
-        const identified = await identifyMember();
-        if (!identified) return;
 
-        // Re-check identity when a member returns to RIHULA or their Supabase
-        // session changes, keeping OneSignal targeting tied to the auth UUID.
         window.addEventListener("focus", () => {
           identifyMember(true).catch(error => console.warn("RIHULA OneSignal identity refresh failed:", error));
         });
+
         window.db?.auth?.onAuthStateChange((event, session) => {
           if (session?.user?.id) {
             identifyMember(true).catch(error => console.warn("RIHULA OneSignal auth identity refresh failed:", error));
           } else if (currentUserId) {
             OneSignal.logout().catch(error => console.warn("RIHULA OneSignal logout failed:", error));
             currentUserId = null;
+            refreshPanel();
           }
         });
+
+        await identifyMember();
+        refreshPanel();
       } catch (error) {
         console.error("RIHULA OneSignal initialization failed:", error);
+        renderPanel();
+        setStatus("RIHULA phone notifications could not initialize. Reload the page and try again.");
       }
     });
   }
