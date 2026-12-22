@@ -1,0 +1,5 @@
+In member.html, find the existing rihula-onesignal.js script URL and change only its query version to:
+
+<script src="rihula-onesignal.js?v=20261222-identity-diagnostics-v4"></script>
+
+Preserve the rest of member.html. The previous version was v3.
