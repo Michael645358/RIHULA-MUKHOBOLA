@@ -2899,28 +2899,25 @@ function createSimplePdf(lines, title) {
 }
 
 function saveStatementPdf(blob, fileName, pwaWindow) {
-    const pdfUrl = URL.createObjectURL(blob);
-    const isPwa = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
-
-    if (isPwa) {
-        if (pwaWindow && !pwaWindow.closed) {
-            pwaWindow.location.href = pdfUrl;
-        } else {
-            // Popup blockers can still stop a blank window. Navigate the PWA
-            // directly to the generated PDF as the final fallback.
-            window.location.href = pdfUrl;
-        }
-    } else {
-        const link = document.createElement("a");
-        link.href = pdfUrl;
-        link.download = fileName;
-        link.rel = "noopener";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+    // Always request a file download, including when RIHULA is installed as a
+    // PWA. Navigating a PWA window to a blob URL opens the PDF viewer instead
+    // of saving the statement to the device.
+    if (pwaWindow && !pwaWindow.closed) {
+        pwaWindow.close();
     }
 
-    setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
+    const pdfUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = pdfUrl;
+    link.download = fileName;
+    link.setAttribute("download", fileName);
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    // Keep the object URL alive long enough for Android Chrome to begin saving.
+    setTimeout(() => URL.revokeObjectURL(pdfUrl), 120000);
 }
 
 async function downloadStatement() {
@@ -3031,12 +3028,7 @@ async function downloadStatement() {
         const pdfBlob = createSimplePdf(lines, "MEMBER SAVINGS STATEMENT");
         saveStatementPdf(pdfBlob, fileName, pwaWindow);
 
-        showPopup(
-            window.matchMedia && window.matchMedia("(display-mode: standalone)").matches
-                ? "✅ Statement opened. Use the PDF viewer's Download button to save it."
-                : "✅ Statement download started.",
-            "success"
-        );
+        showPopup("✅ Statement download started. Check your phone's Downloads folder.", "success");
 
     } catch (error) {
         console.error("Statement download error:", error);
