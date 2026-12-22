@@ -27,12 +27,14 @@
         '<span id="rihulaPushStatus">Get important association updates on this phone.</span>' +
       '</div>' +
       '<button type="button" id="rihulaPushEnable">Enable notifications</button>' +
-      '<button type="button" id="rihulaPushDismiss" aria-label="Dismiss notification prompt">×</button>';
+      '<button type="button" id="rihulaPushDismiss" aria-label="Dismiss notification prompt">×</button>' +
+      '<details id="rihulaPushDiagnostics"><summary>Connection diagnostics</summary><pre id="rihulaPushDiagnosticValues">Reading device details…</pre></details>';
+
     const style = document.createElement("style");
     style.id = "rihulaPushPromptStyles";
     style.textContent = `
       #rihulaPushPrompt{position:fixed;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:99990;
-        width:min(360px,calc(100vw - 24px));box-sizing:border-box;display:grid;grid-template-columns:1fr auto;
+        width:min(390px,calc(100vw - 24px));box-sizing:border-box;display:grid;grid-template-columns:1fr auto;
         gap:10px 12px;align-items:center;padding:14px 42px 14px 15px;border-radius:17px;
         background:#0b6623;color:#fff;box-shadow:0 12px 34px rgba(0,0,0,.24);font:14px/1.35 system-ui,sans-serif}
       #rihulaPushPrompt .rihula-push-copy{display:grid;gap:4px;min-width:0}
@@ -41,6 +43,9 @@
       #rihulaPushEnable{border:0;border-radius:11px;padding:10px 12px;background:#fff;color:#0b6623;font-weight:800;font-size:12px;cursor:pointer}
       #rihulaPushEnable:disabled{opacity:.75;cursor:default}
       #rihulaPushDismiss{position:absolute;right:9px;top:7px;border:0;background:transparent;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+      #rihulaPushDiagnostics{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.25);padding-top:8px;font-size:11px}
+      #rihulaPushDiagnostics summary{cursor:pointer;font-weight:700}
+      #rihulaPushDiagnosticValues{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 0;font:10px/1.45 ui-monospace,monospace;color:#fff;opacity:.95}
       @media(max-width:420px){#rihulaPushPrompt{right:8px;bottom:calc(82px + env(safe-area-inset-bottom));width:calc(100vw - 16px)}}
     `;
     document.head.appendChild(style);
@@ -57,19 +62,36 @@
   function refreshPanel() {
     if (!oneSignal || !enableButton) return;
 
-    const optedIn = !!oneSignal.User?.PushSubscription?.optedIn;
+    const subscription = oneSignal.User?.PushSubscription;
+    const optedIn = !!subscription?.optedIn;
+    const actualExternalId = String(oneSignal.User?.externalId || "");
+    const subscriptionId = String(subscription?.id || "");
+    const identityMatches = !!currentUserId && actualExternalId === String(currentUserId);
+    const fullyLinked = optedIn && !!subscriptionId && identityMatches;
 
-    if (optedIn && currentUserId) {
+    const diagnostic = document.getElementById("rihulaPushDiagnosticValues");
+    if (diagnostic) {
+      diagnostic.textContent = [
+        "Browser permission: " + (("Notification" in window) ? Notification.permission : "unsupported"),
+        "Push opted in: " + String(optedIn),
+        "Subscription ID: " + (subscriptionId || "not available"),
+        "OneSignal external ID: " + (actualExternalId || "not available"),
+        "Expected RIHULA Auth ID: " + (currentUserId || "not verified"),
+        "Identity match: " + String(identityMatches)
+      ].join("\n");
+    }
+
+    if (fullyLinked) {
       enableButton.textContent = "Notifications enabled";
       enableButton.disabled = true;
-      setStatus("This phone is subscribed and linked to your RIHULA account.");
+      setStatus("This phone is subscribed and its OneSignal identity matches your RIHULA account.");
       return;
     }
 
-    if (optedIn && !currentUserId) {
-      enableButton.textContent = "Link RIHULA account";
+    if (optedIn) {
+      enableButton.textContent = "Retry account link";
       enableButton.disabled = false;
-      setStatus("This browser is subscribed, but the member account link is not confirmed. Tap to link it.");
+      setStatus("This phone is subscribed, but OneSignal has not confirmed the RIHULA account identity. Open Connection diagnostics below.");
       return;
     }
 
@@ -100,8 +122,6 @@
 
       if (!window.db?.auth) return false;
 
-      // Supabase Auth is the source of truth. Do not block identity linking
-      // because old localStorage member data is stale or out of date.
       const { data, error } = await window.db.auth.getUser();
       const authUserId = data?.user?.id;
       if (error || !authUserId) {
@@ -110,29 +130,33 @@
         return false;
       }
 
-      // Confirm this authenticated account is a real RIHULA member before
-      // assigning its UUID as the OneSignal external_id.
       const { data: member, error: memberError } = await window.db
         .from("members")
-        .select("id, auth_id, is_member")
+        .select("id, auth_id, is_member, status")
         .eq("auth_id", authUserId)
         .maybeSingle();
 
-      if (memberError || !member || member.is_member !== true || member.auth_id !== authUserId) {
+      if (memberError || !member || member.is_member !== true || member.status !== "approved" || member.auth_id !== authUserId) {
         console.warn("RIHULA member verification failed; OneSignal identity was not linked.", memberError);
         currentUserId = null;
         refreshPanel();
         return false;
       }
 
-      if (force || currentUserId !== authUserId) {
+      if (force || currentUserId !== authUserId || String(oneSignal.User?.externalId || "") !== String(authUserId)) {
         await oneSignal.login(String(authUserId));
-        currentUserId = authUserId;
+        currentUserId = String(authUserId);
+      }
+
+      let actualExternalId = String(oneSignal.User?.externalId || "");
+      for (let attempt = 0; attempt < 10 && actualExternalId !== String(authUserId); attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 400));
+        actualExternalId = String(oneSignal.User?.externalId || "");
       }
 
       renderPanel();
       refreshPanel();
-      return true;
+      return actualExternalId === String(authUserId);
     })();
 
     try {
@@ -168,10 +192,10 @@
       refreshPanel();
 
       if (!identified) {
-        setStatus("Phone permission is enabled, but your RIHULA account could not be linked. Sign in again and retry.");
+        setStatus("Phone permission is enabled, but OneSignal has not confirmed your RIHULA account identity. Open Connection diagnostics below.");
         enableButton.disabled = false;
       } else if (!oneSignal.User?.PushSubscription?.optedIn) {
-        setStatus("Your account is linked. Phone subscription is still completing; keep this page open briefly.");
+        setStatus("Your account identity is linked. Phone subscription is still completing; keep this page open briefly.");
         enableButton.disabled = false;
       }
     } catch (error) {
@@ -205,11 +229,16 @@
               refreshPanel();
             }
           },
-          getSubscription: () => oneSignal?.User?.PushSubscription || null
+          getSubscription: () => oneSignal?.User?.PushSubscription || null,
+          getDiagnostics: () => ({
+            browserPermission: ("Notification" in window) ? Notification.permission : "unsupported",
+            optedIn: !!oneSignal?.User?.PushSubscription?.optedIn,
+            subscriptionId: oneSignal?.User?.PushSubscription?.id || null,
+            externalId: oneSignal?.User?.externalId || null,
+            expectedRihulaAuthId: currentUserId
+          })
         };
 
-        // Register recovery listeners before the first identity attempt. A
-        // failed first attempt must not prevent later retries.
         OneSignal.User.PushSubscription.addEventListener("change", () => {
           refreshPanel();
           if (OneSignal.User?.PushSubscription?.optedIn) {
