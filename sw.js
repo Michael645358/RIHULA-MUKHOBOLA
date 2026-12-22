@@ -7,7 +7,7 @@ try {
   console.warn("RIHULA OneSignal worker library could not be loaded:", error);
 }
 
-const CACHE = "rihula-v26-2026-12-11-onesignal";
+const CACHE = "rihula-v27-2026-12-22-poster-cache-fix";
 const CACHE_PREFIX = "rihula-";
 const CORE = [
   "./",
