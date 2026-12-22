@@ -205,10 +205,19 @@
   }
 
   async function initialize() {
-    if (!("serviceWorker" in navigator)) return;
+    // Show a visible status panel even if the SDK or service worker fails.
+    renderPanel();
+    setStatus("Connecting to RIHULA phone notifications…");
+
+    if (!("serviceWorker" in navigator)) {
+      setStatus("This browser does not support web push. Open RIHULA in Chrome on Android.");
+      return;
+    }
 
     window.OneSignalDeferred = window.OneSignalDeferred || [];
+    let sdkInitialized = false;
     window.OneSignalDeferred.push(async function (OneSignal) {
+      sdkInitialized = true;
       try {
         await OneSignal.init({
           appId: APP_ID,
@@ -268,6 +277,13 @@
         setStatus("RIHULA phone notifications could not initialize. Reload the page and try again.");
       }
     });
+
+    window.setTimeout(() => {
+      if (!sdkInitialized || !oneSignal) {
+        renderPanel();
+        if (!oneSignal) setStatus("OneSignal has not connected yet. Check your internet connection, then reload RIHULA. If this continues, send us the browser console error.");
+      }
+    }, 10000);
   }
 
   if (document.readyState === "loading") {
