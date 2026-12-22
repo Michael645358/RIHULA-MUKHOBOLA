@@ -310,7 +310,11 @@ if (typeof window.loadMyRank === "function") window.loadMyRank();
 /* Restore the requested member screen when returning from a dedicated
    profile page. Without this check, the default dashboard overrides
    member.html#profileScreen and sends the member Home. */
-if (window.location.hash === "#profileScreen") {
+const requestedMemberScreen = window.location.hash.replace(/^#/, "");
+
+if (requestedMemberScreen === "historyScreen") {
+    showHistory();
+} else if (requestedMemberScreen === "profileScreen") {
     showProfile();
 } else {
     showDashboard();

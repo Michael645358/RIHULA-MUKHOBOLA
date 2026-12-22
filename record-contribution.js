@@ -385,7 +385,7 @@
           member.auth_id,
           "RIHULA contribution received",
           `Your contribution of KSh ${money(item.amount)} has been recorded successfully.`,
-          new URL("member.html", document.baseURI).href
+          new URL("member.html#historyScreen", document.baseURI).href
         );
         return true;
       } catch (pushError) {
