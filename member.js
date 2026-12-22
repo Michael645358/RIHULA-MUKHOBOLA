@@ -2590,12 +2590,27 @@ async function requestRihulaMpesaPayment() {
             return;
         }
 
-        // Read-only polling of the existing transaction row. No database schema or backend changes.
+        // Poll the secured status function as well as the transaction row.
+        // The function retries Safaricom STK verification when the callback was
+        // received but Safaricom's query service was temporarily unavailable.
         const maxChecks = 30; // about 90 seconds
         for (let attempt = 0; attempt < maxChecks; attempt++) {
             await new Promise(resolve => setTimeout(resolve, 3000));
             setStatus("Waiting for Safaricom to confirm your payment... Please keep this page open.");
             try {
+                // Retry the server-side verification every 12 seconds, not on every poll.
+                if (attempt % 4 === 0 && window.db && window.db.functions) {
+                    const { data: verification, error: verificationError } = await window.db.functions.invoke(
+                        "rehula-mpesa-status",
+                        { body: { checkoutRequestId: checkoutId } }
+                    );
+                    if (verificationError) {
+                        console.warn("RIHULA Safaricom verification retry is pending:", verificationError.message);
+                    } else if (verification && verification.status === "success") {
+                        console.log("RIHULA M-PESA payment verified by retry endpoint.");
+                    }
+                }
+
                 const { data: tx, error: readError } = await window.db
                     .from("mpesa_transactions")
                     .select("status, mpesa_receipt, result_description")
