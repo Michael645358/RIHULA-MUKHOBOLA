@@ -1,0 +1,10 @@
+RIHULA M-PESA TILL UPDATE
+
+This ZIP contains only the files that need replacing in the existing project.
+
+1. Upload the folders/files in this ZIP to the same paths in your GitHub repository.
+2. Allow GitHub to replace the existing files when prompted.
+3. The new poster is images/mpesa-poster.jpg, converted from the supplied QR_Sticker_4537422_MM.pdf.
+4. The old Till number 4278394 has been changed to 4537422 in the included HTML and JavaScript files.
+
+Do not delete other project files. Keep the folder structure exactly as shown.

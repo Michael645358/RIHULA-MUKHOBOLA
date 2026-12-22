@@ -44,15 +44,18 @@
 
       const { data: member, error: memberError } = await db
         .from("members")
-        .select("id, auth_id, is_member, status")
+        .select("id, auth_id, is_member, is_admin, status")
         .eq("auth_id", authUser.id)
         .maybeSingle();
 
       if (memberError) throw memberError;
-      if (!member || member.auth_id !== authUser.id || member.is_member !== true || member.status !== "approved") {
+      const status = String(member?.status || "").trim().toLowerCase();
+      const isApprovedMember = member?.is_member === true && status === "approved";
+      const isActiveAdmin = member?.is_admin === true && !["blocked", "suspended", "inactive"].includes(status);
+      if (!member || member.auth_id !== authUser.id || (!isApprovedMember && !isActiveAdmin)) {
         setAttribute(SIGNED_OUT_VALUE);
         lastLinkedId = null;
-        return { linked: false, reason: "not-an-approved-member" };
+        return { linked: false, reason: "not-an-approved-member-or-active-admin" };
       }
 
       if (!setAttribute(authUser.id)) {

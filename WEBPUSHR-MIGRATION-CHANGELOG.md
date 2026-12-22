@@ -26,3 +26,9 @@
 - Active HTML and service-worker files contain no OneSignal SDK or adapter references.
 - Both Supabase Edge Functions deployed to project `qezbkcixzhdtntflljgy` with JWT verification enabled (version 2 each).
 - Real push delivery has not yet been tested on a subscribed phone; this requires publishing the website files and accepting the Webpushr subscription prompt.
+
+## Contribution alerts — 22 Dec 2026
+- Updated `record-contribution.js` to fetch each approved member's `auth_id` and request a targeted member push only after the contribution insert succeeds.
+- Added authenticated admin alert function `webpushr-notify-admins` (JWT verification enabled); it verifies the caller is an active admin and targets active admins individually.
+- Added the Webpushr identity bridge to admin finance/dashboard pages so subscribed admins can receive targeted alerts.
+- Added `supabase/functions/webpushr-notify-admins/index.ts` to the project archive.

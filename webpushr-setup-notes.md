@@ -10,6 +10,7 @@
 - Added two Supabase Edge Functions:
   - `webpushr-test-self`: an approved member can send a test notification only to their own authenticated ID.
   - `webpushr-send-to-member`: an active RIHULA admin can send a notification to one approved member by Auth ID. The function validates both admin and target member server-side.
+  - `webpushr-notify-admins`: an active RIHULA admin can alert all active admins by their `RihulaAuthId`; each recipient is checked server-side.
 
 ## Important Webpushr dashboard setup
 1. Keep the site URL as `https://michael645358.github.io/RIHULA-MUKHOBOLA/`.
@@ -28,6 +29,7 @@ The Edge Functions also use Supabase's injected `SUPABASE_URL`, publishable/anon
 Deploy these folders as Supabase Edge Functions:
 - `supabase/functions/webpushr-test-self/`
 - `supabase/functions/webpushr-send-to-member/`
+- `supabase/functions/webpushr-notify-admins/`
 
 Keep JWT verification enabled for both functions. They independently validate the bearer token and permissions as an additional check.
 
@@ -44,3 +46,9 @@ Keep JWT verification enabled for both functions. They independently validate th
 - Webpushr's custom-attribute API sends to every subscriber matching that attribute. The function uses exactly one attribute pair to avoid broad OR matching.
 - The admin Finance Centre notification form is wired to Webpushr. Automatic push triggers for approval, contribution, M-PESA, withdrawal, and savings events have not been added yet; wire those only after the self-test and one-member delivery test pass.
 - OneSignal secrets and backup files are intentionally retained during migration. Remove them only after successful production verification.
+
+## Contribution notification update — 22 Dec 2026
+- Manual admin-recorded contributions now attempt a targeted Webpushr push to each member only after the `contributions` insert succeeds.
+- The same save flow calls `webpushr-notify-admins` to alert active administrators after a successful insert.
+- Admin dashboard pages now load the identity bridge, allowing an admin who has subscribed to Webpushr to register their own `RihulaAuthId`.
+- A failed push does not reverse, repeat, or misreport a contribution that has already been saved.

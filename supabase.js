@@ -1,4 +1,4 @@
-/*
+    /*
  * RIHULA Supabase Client Bootstrap
  * Reliable initialization for local/mobile browser previews.
  */
