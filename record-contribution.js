@@ -228,7 +228,7 @@
     if (!window.db) throw new Error("Database connection is not ready. Refresh the page.");
     const { data, error } = await db
       .from("members")
-      .select("id,name,phone,status")
+      .select("id,name,phone,status,auth_id,is_member")
       .in("id", ids);
     if (error) throw error;
 
@@ -253,7 +253,7 @@
     try {
       const { data, error } = await db
         .from("members")
-        .select("id,name,phone,status,role")
+        .select("id,name,phone,status,role,auth_id,is_member")
         .order("name", { ascending: true });
       if (error) throw error;
 
@@ -373,7 +373,54 @@
       member: finalCheck.get(String(item.member.id)),
       amount: item.amount
     })).filter(item => item.member);
-    notify(`${rows.length} contribution${rows.length === 1 ? "" : "s"} recorded successfully. Total: KSh ${money(total)}`, "success");
+
+    // Push notifications are attempted only after the contribution rows have saved.
+    // A push failure must never undo or misreport a contribution already recorded.
+    let pushAccepted = 0;
+    const pushAttempts = await Promise.all(finalBatch.map(async item => {
+      const member = finalCheck.get(String(item.member.id));
+      if (!member?.auth_id || typeof window.RihulaWebpushr?.sendToMember !== "function") return false;
+      try {
+        await window.RihulaWebpushr.sendToMember(
+          member.auth_id,
+          "RIHULA contribution received",
+          `Your contribution of KSh ${money(item.amount)} has been recorded successfully.`,
+          new URL("member.html", document.baseURI).href
+        );
+        return true;
+      } catch (pushError) {
+        console.warn("RIHULA: Member contribution push was not accepted", {
+          memberId: member.id, error: pushError?.message || pushError
+        });
+        return false;
+      }
+    }));
+    pushAccepted = pushAttempts.filter(Boolean).length;
+
+    // Also alert active RIHULA administrators through the authenticated server function.
+    let adminPushAccepted = 0;
+    try {
+      if (window.db?.functions?.invoke) {
+        const adminPush = await window.db.functions.invoke("webpushr-notify-admins", {
+          body: {
+            title: "New RIHULA contribution recorded",
+            message: `${rows.length} contribution(s) recorded. Total: KSh ${money(total)}.`,
+            target_url: new URL("admin-finance.html", document.baseURI).href
+          }
+        });
+        if (!adminPush.error && adminPush.data?.success) adminPushAccepted = Number(adminPush.data.accepted || 0);
+        else console.warn("RIHULA: Admin contribution push was not accepted", adminPush.error || adminPush.data);
+      }
+    } catch (adminPushError) {
+      console.warn("RIHULA: Admin contribution push failed", adminPushError);
+    }
+
+    notify(
+      `${rows.length} contribution${rows.length === 1 ? "" : "s"} recorded successfully. Total: KSh ${money(total)}.` +
+      ` Push requests accepted for ${pushAccepted}/${rows.length} member(s).` +
+      (adminPushAccepted ? ` Admin alert accepted for ${adminPushAccepted} administrator(s).` : ""),
+      "success"
+    );
     selected.clear();
     renderSelected();
     setTimeout(() => showContributionWhatsApp(whatsappTargets), 250);
