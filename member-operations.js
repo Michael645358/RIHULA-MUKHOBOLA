@@ -22,18 +22,37 @@
   $('memberNotifications').innerHTML=data?.length?data.map(n=>`<article class="rihula-request-item${n.read_at?' is-read':''}"><strong>${esc(n.title)}</strong><span>${esc(n.message)}</span><small>${new Date(n.created_at).toLocaleString('en-KE')} · ${n.read_at?'Read':'Unread'}</small>${n.read_at?'':`<button type="button" class="rihula-mark-read" data-notification-read="${esc(n.id)}">Mark as read</button>`}</article>`).join(''):'<p>You have no notifications.</p>';
  }
  async function init(){
-  const form=$('memberWithdrawalRequestForm');if(!form)return;
-  try{await window.waitForRihulaDb?.();const {data,error}=await db.auth.getUser();if(error||!data?.user)throw new Error('Please sign in again.');await Promise.all([loadRequests(),loadNotifications()]);}
-  catch(e){$('memberWithdrawalRequestStatus').textContent=e.message||'Could not load account services.';}
-  form.addEventListener('submit',async e=>{
-   e.preventDefault();const amount=Number($('memberWithdrawalAmount').value),reason=$('memberWithdrawalReason').value.trim();const status=$('memberWithdrawalRequestStatus');
-   if(!Number.isFinite(amount)||amount<=0||!reason){status.textContent='Enter a valid amount and reason.';return;}
-   const button=form.querySelector('button[type="submit"]');button.disabled=true;status.textContent='Submitting securely…';
-   try{const {error}=await db.rpc('submit_withdrawal_request',{p_amount:amount,p_reason:reason});if(error)throw error;form.reset();status.textContent='Request submitted. It will not affect your balance until an administrator approves it.';await loadRequests();}
-   catch(err){status.textContent=err.message||'Unable to submit request.';}
-   finally{button.disabled=false;}
-  });
-  $('memberNotifications').addEventListener('click',async e=>{const b=e.target.closest('[data-notification-read]');if(!b)return;b.disabled=true;try{const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.notificationRead);if(error)throw error;await loadNotifications();}catch(err){b.disabled=false;console.error(err);}});
+  const form=$('memberWithdrawalRequestForm');
+  const requests=$('memberWithdrawalRequests');
+  const notifications=$('memberNotifications');
+  if(!form && !requests && !notifications)return;
+  try{
+   await window.waitForRihulaDb?.();
+   const {data,error}=await db.auth.getUser();
+   if(error||!data?.user)throw new Error('Please sign in again.');
+   const tasks=[];
+   if(requests)tasks.push(loadRequests());
+   if(notifications)tasks.push(loadNotifications());
+   await Promise.all(tasks);
+  }catch(e){
+   const status=$('memberWithdrawalRequestStatus');
+   if(status)status.textContent=e.message||'Could not load account services.';
+   if(requests)requests.textContent=e.message||'Could not load withdrawal requests.';
+   if(notifications)notifications.textContent=e.message||'Could not load notifications.';
+  }
+  if(form){
+   form.addEventListener('submit',async e=>{
+    e.preventDefault();const amount=Number($('memberWithdrawalAmount').value),reason=$('memberWithdrawalReason').value.trim();const status=$('memberWithdrawalRequestStatus');
+    if(!Number.isFinite(amount)||amount<=0||!reason){status.textContent='Enter a valid amount and reason.';return;}
+    const button=form.querySelector('button[type="submit"]');button.disabled=true;status.textContent='Submitting securely…';
+    try{const {error}=await db.rpc('submit_withdrawal_request',{p_amount:amount,p_reason:reason});if(error)throw error;form.reset();status.textContent='Request submitted. It will not affect your balance until an administrator approves it.';if(requests)await loadRequests();}
+    catch(err){status.textContent=err.message||'Unable to submit request.';}
+    finally{button.disabled=false;}
+   });
+  }
+  if(notifications){
+   notifications.addEventListener('click',async e=>{const b=e.target.closest('[data-notification-read]');if(!b)return;b.disabled=true;try{const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.notificationRead);if(error)throw error;await loadNotifications();}catch(err){b.disabled=false;console.error(err);}});
+  }
  }
  document.addEventListener('DOMContentLoaded',init);
 })();

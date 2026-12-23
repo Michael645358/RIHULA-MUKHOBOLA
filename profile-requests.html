@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Requests &amp; notifications | RIHULA</title>
+<title>Notifications | RIHULA</title>
 
 <link rel="stylesheet" href="style.css?v=20261122-premium">
 
@@ -307,7 +307,7 @@ body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank
       <a class="rihula-profile-card-link" href="profile-savings-goal.html"><span>🎯</span><span><strong>My savings goal</strong><small>Track your personal target</small></span><b>›</b></a>
       <a class="rihula-profile-card-link" href="profile-contributions.html"><span>💰</span><span><strong>My contributions</strong><small>View your collection totals</small></span><b>›</b></a>
       <a class="rihula-profile-card-link" href="profile-savings-insights.html"><span>📈</span><span><strong>Savings insights</strong><small>Monthly progress and reports</small></span><b>›</b></a>
-      <a class="rihula-profile-card-link" href="profile-requests.html"><span>🔔</span><span><strong>Requests & notifications</strong><small>Withdrawals and account updates</small></span><b>›</b></a>
+      <a class="rihula-profile-card-link" href="profile-requests.html"><span>🔔</span><span><strong>Notifications</strong><small>Account updates and alerts</small></span><b>›</b></a>
       <a class="rihula-profile-card-link" href="profile-preferences.html"><span>🌐</span><span><strong>Language & preferences</strong><small>Choose your preferred language</small></span><b>›</b></a>
       <a class="rihula-profile-card-link" href="profile-security.html"><span>🔐</span><span><strong>Account security</strong><small>Password and contribution history</small></span><b>›</b></a>
     </section>
@@ -444,13 +444,7 @@ body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank
     <section class="profile-panel" id="profilePanel-requests" hidden>
     <button type="button" class="profile-panel-back" onclick="window.location.href='member.html#profileScreen'">← Back to profile</button>
         <section class="r4-savings-intelligence" id="memberOperationsPanel" aria-labelledby="memberOperationsTitle">
-          <div class="r4-insight-heading"><span class="r4-eyebrow">ACCOUNT SERVICES</span><h2 id="memberOperationsTitle">Requests & notifications</h2><p>Request a withdrawal and follow its review status. Your request does not reduce your savings until approved.</p></div>
-          <form id="memberWithdrawalRequestForm" class="rihula-member-request-form">
-            <label for="memberWithdrawalAmount">Withdrawal amount (KSh)</label><input id="memberWithdrawalAmount" type="number" min="1" max="10000000" step="0.01" required inputmode="decimal" placeholder="Enter amount">
-            <label for="memberWithdrawalReason">Reason for withdrawal</label><textarea id="memberWithdrawalReason" rows="2" maxlength="500" required placeholder="Briefly explain your request"></textarea>
-            <button type="submit" class="r4-annual-report-button">Submit withdrawal request</button><p id="memberWithdrawalRequestStatus" role="status" aria-live="polite"></p>
-          </form>
-          <div class="rihula-member-requests"><h3>My withdrawal requests</h3><div id="memberWithdrawalRequests" aria-live="polite">Loading requests…</div></div>
+          <div class="r4-insight-heading"><span class="r4-eyebrow">ACCOUNT SERVICES</span><h2 id="memberOperationsTitle">Notifications</h2><p>Updates about your RIHULA account and contributions.</p></div></div>
           <div class="rihula-member-requests"><h3>Notifications</h3><div id="memberNotifications" aria-live="polite">Loading notifications…</div></div>
         </section>
     </section>
