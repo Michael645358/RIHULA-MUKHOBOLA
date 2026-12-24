@@ -128,49 +128,6 @@ body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank
 </style>
 
 <link rel="stylesheet" href="rihula-layout-stability.css?v=20261208-centered-profile-photo">
-
-<style id="rihula-leadership-two-column-fix">
-/* The Leadership screen is inside member.html, not leadership.html. */
-#leadersScreen .leaders-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 12px !important;
-  width: min(100% - 24px, 760px) !important;
-  margin: 18px auto 30px !important;
-  align-items: stretch !important;
-}
-#leadersScreen .leaders-grid > .card {
-  box-sizing: border-box !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  padding: 16px 8px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-}
-#leadersScreen .leader-photo {
-  width: 76px !important; height: 76px !important;
-  max-width: 100% !important; object-fit: cover !important;
-  margin: 0 auto 10px !important;
-}
-#leadersScreen .leaders-grid .leader-buttons {
-  display: flex !important; flex-wrap: wrap !important;
-  justify-content: center !important; gap: 6px !important;
-  width: 100% !important;
-}
-#leadersScreen .leaders-grid .leader-btn {
-  font-size: 11px !important; padding: 8px 9px !important;
-  white-space: nowrap !important;
-}
-@media (max-width: 340px) {
-  #leadersScreen .leaders-grid { gap: 8px !important; width: calc(100% - 16px) !important; }
-  #leadersScreen .leaders-grid > .card { padding: 12px 4px !important; }
-  #leadersScreen .leaders-grid .leader-btn { font-size: 10px !important; padding: 7px 6px !important; }
-}
-</style>
 </head>
 <body class="r3-member-page">
 
@@ -396,7 +353,7 @@ body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank
       <a class="rihula-profile-card-link" href="profile-savings-goal.html"><span>🎯</span><span><strong>My savings goal</strong><small>Track your personal target</small></span><b>›</b></a>
       <a class="rihula-profile-card-link" href="profile-contributions.html"><span>💰</span><span><strong>My contributions</strong><small>View your collection totals</small></span><b>›</b></a>
       <a class="rihula-profile-card-link" href="profile-savings-insights.html"><span>📈</span><span><strong>Savings insights</strong><small>Monthly progress and reports</small></span><b>›</b></a>
-      <a class="rihula-profile-card-link" href="profile-requests.html"><span>🔔</span><span><strong>Requests & notifications</strong><small>Withdrawals and account updates</small></span><b>›</b></a>
+      <a class="rihula-profile-card-link" href="profile-requests.html"><span>🔔</span><span><strong>Notifications</strong><small>Updates about your RIHULA account and contributions</small></span><b>›</b></a>
       <a class="rihula-profile-card-link" href="profile-preferences.html"><span>🌐</span><span><strong>Language & preferences</strong><small>Choose your preferred language</small></span><b>›</b></a>
       <a class="rihula-profile-card-link" href="profile-security.html"><span>🔐</span><span><strong>Account security</strong><small>Password and contribution history</small></span><b>›</b></a>
     </section>
@@ -498,6 +455,19 @@ body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank
         <button type="button" class="rihula-profile-history-link" onclick="showHistory()">View full contribution history <span>→</span></button>
     </section>
 
+    <section class="rihula-member-requests rihula-withdrawal-area" aria-labelledby="memberWithdrawalTitle">
+      <h3 id="memberWithdrawalTitle">Withdrawal requests</h3>
+      <p>Submit a withdrawal request and follow its review status. Your savings will not be reduced until it is approved.</p>
+      <form id="memberWithdrawalRequestForm" class="rihula-member-request-form">
+        <label for="memberWithdrawalAmount">Withdrawal amount (KSh)</label>
+        <input id="memberWithdrawalAmount" type="number" min="1" max="10000000" step="0.01" required inputmode="decimal" placeholder="Enter amount">
+        <label for="memberWithdrawalReason">Reason for withdrawal</label>
+        <textarea id="memberWithdrawalReason" rows="2" maxlength="500" required placeholder="Briefly explain your request"></textarea>
+        <button type="submit" class="r4-annual-report-button">Submit withdrawal request</button>
+        <p id="memberWithdrawalRequestStatus" role="status" aria-live="polite"></p>
+      </form>
+      <div class="rihula-member-requests"><h3>My withdrawal requests</h3><div id="memberWithdrawalRequests" aria-live="polite">Loading requests…</div></div>
+    </section>
     </section>
 
     <section class="profile-panel" id="profilePanel-insights" hidden>
@@ -532,16 +502,14 @@ body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank
 
     <section class="profile-panel" id="profilePanel-requests" hidden>
     <button type="button" class="profile-panel-back" onclick="closeRihulaProfilePanel()">← Back to profile</button>
-        <section class="r4-savings-intelligence" id="memberOperationsPanel" aria-labelledby="memberOperationsTitle">
-          <div class="r4-insight-heading"><span class="r4-eyebrow">ACCOUNT SERVICES</span><h2 id="memberOperationsTitle">Requests & notifications</h2><p>Request a withdrawal and follow its review status. Your request does not reduce your savings until approved.</p></div>
-          <form id="memberWithdrawalRequestForm" class="rihula-member-request-form">
-            <label for="memberWithdrawalAmount">Withdrawal amount (KSh)</label><input id="memberWithdrawalAmount" type="number" min="1" max="10000000" step="0.01" required inputmode="decimal" placeholder="Enter amount">
-            <label for="memberWithdrawalReason">Reason for withdrawal</label><textarea id="memberWithdrawalReason" rows="2" maxlength="500" required placeholder="Briefly explain your request"></textarea>
-            <button type="submit" class="r4-annual-report-button">Submit withdrawal request</button><p id="memberWithdrawalRequestStatus" role="status" aria-live="polite"></p>
-          </form>
-          <div class="rihula-member-requests"><h3>My withdrawal requests</h3><div id="memberWithdrawalRequests" aria-live="polite">Loading requests…</div></div>
-          <div class="rihula-member-requests"><h3>Notifications</h3><div id="memberNotifications" aria-live="polite">Loading notifications…</div></div>
-        </section>
+      <section class="r4-savings-intelligence" id="memberOperationsPanel" aria-labelledby="memberOperationsTitle">
+        <div class="r4-insight-heading">
+          <span class="r4-eyebrow">ACCOUNT SERVICES</span>
+          <h2 id="memberOperationsTitle">Notifications</h2>
+          <p>Updates about your RIHULA account and contributions.</p>
+        </div>
+        <div class="rihula-member-requests"><div id="memberNotifications" aria-live="polite">Loading notifications…</div></div>
+      </section>
     </section>
     </section>
 
@@ -553,8 +521,6 @@ body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank
 </button>
 
     <h2>Leadership Team</h2>
-
-    <div class="leaders-grid">
 
     <div class="card">
 
@@ -645,8 +611,6 @@ body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank
 </div>
 
 </div>
-
-    </div><!-- /.leaders-grid -->
 
 
 <div id="groupMembersScreen" style="display:none;">
@@ -1000,7 +964,7 @@ function closeRihulaProfilePanel() {
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
-<script src="member.js?v=20261222-webpushr-v1"></script>
+<script src="member.js?v=20261224-community-push-v1"></script>
 <script src="v22.js?v=20260826-0835"></script>
 
 <div id="memberStatusPopup" class="member-status-popup">
@@ -1022,7 +986,7 @@ function closeRihulaProfilePanel() {
 
 <script src="achievements.js?v=20260826-0835"></script>
 <script src="rihula-v3-ui.js?v=20260826-0835"></script>
-<script src="member-operations.js?v=20261130-v1"></script>
+<script src="member-operations.js?v=20261224-v2"></script>
 
 <script>
 (function(){

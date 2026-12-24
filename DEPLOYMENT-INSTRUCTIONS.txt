@@ -1,0 +1,9 @@
+RIHULA NOTIFICATIONS DEPLOYMENT FIX
+
+This patch updates the shared notification JavaScript/CSS cache versions on all profile pages, including profile-requests.html (the page shown in your screenshot). It also adds the unread count element.
+
+Upload and replace the included files at the repository root, preserving the folder structure. Do not upload the ZIP itself as a replacement for the website.
+
+Included: profile HTML pages, member-operations.js, member-operations.css, and RIHULA_NOTIFICATION_MANAGEMENT_MIGRATION.sql.
+
+IMPORTANT: Run the SQL migration in Supabase SQL Editor before deploying the JavaScript if the deleted_at column/policy has not already been added.

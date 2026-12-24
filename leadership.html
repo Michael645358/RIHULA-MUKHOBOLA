@@ -8,6 +8,44 @@
 <link rel="stylesheet" href="rihula-modern-design.css">
 <link rel="stylesheet" href="rihula-v3-ui.css">
     <link rel="stylesheet" href="rihula-modern-polish.css?v=20261207-modern">
+<style id="rihula-leadership-two-column-fix">
+/* Force the Leadership Team into a two-column layout, including on phones. */
+.leadership .leaders {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  width: 100% !important;
+  max-width: 900px !important;
+  margin: 24px auto 0 !important;
+  align-items: stretch !important;
+}
+.leadership .leader {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 16px 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+}
+.leadership .leader img {
+  width: clamp(64px, 14vw, 100px) !important;
+  height: clamp(64px, 14vw, 100px) !important;
+  margin: 8px auto !important;
+  object-fit: cover !important;
+}
+.leadership .leader h3 { font-size: 18px !important; margin: 6px 0 !important; }
+.leadership .leader .leader-role { font-size: 11px !important; padding: 5px 9px !important; }
+.leadership .leader p { overflow-wrap: anywhere; }
+@media (max-width: 360px) {
+  .leadership .leaders { gap: 8px !important; }
+  .leadership .leader { padding: 12px 6px !important; }
+  .leadership .leader h3 { font-size: 16px !important; }
+}
+</style>
+
 </head>
 
 <body>

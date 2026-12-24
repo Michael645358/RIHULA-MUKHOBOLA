@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>RIHULA - Send Notifications</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin-dashboard-3.css">
+<style>
+.notify-wrap{max-width:760px;margin:24px auto;padding:0 16px}.notify-card{background:#fff;border:1px solid #d4e5da;border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.notify-card h2{color:#075b43;margin:0 0 8px}.notify-card p{color:#617268}.notify-card label{display:block;font-weight:700;margin:16px 0 7px;color:#214b39}.notify-card input,.notify-card textarea,.notify-card select{width:100%;box-sizing:border-box;border:1px solid #bfd2c5;border-radius:10px;padding:13px;font:inherit;background:#fff}.notify-card textarea{min-height:130px;resize:vertical}.notify-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.notify-actions button{border:0;border-radius:10px;padding:13px 18px;font-weight:700;cursor:pointer}.send-btn{background:#075b43;color:#fff}.back-btn{background:#edf5f0;color:#075b43}.notify-status{margin-top:14px;padding:12px;border-radius:10px;display:none}.notify-status.ok{display:block;background:#e8f5ec;color:#155b35}.notify-status.err{display:block;background:#fff0ef;color:#9b2924}.notify-note{font-size:13px;background:#f0f7f2;padding:12px;border-radius:10px;margin-top:14px}
+</style></head><body class="admin-dashboard-page">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.3"></script><script src="supabase.js"></script><script src="rihula-db-guard.js"></script><script src="admin-auth.js"></script>
+<script>document.documentElement.style.visibility='hidden';document.addEventListener('DOMContentLoaded',async()=>{const a=await RihulaAdmin.requireAdmin();if(a)document.documentElement.style.visibility='visible';});</script>
+<div class="notify-wrap"><a href="admin.html" style="color:#075b43;font-weight:700;text-decoration:none">← Back to Admin Dashboard</a>
+<section class="notify-card"><h2>🔔 Send RIHULA Notification</h2><p>Send a private notification to one active member or an announcement to all active members. Each recipient receives a separate private notification.</p>
+<label for="notifyAudience">Who should receive it?</label><select id="notifyAudience"><option value="all">All active members</option><option value="one">One member only</option></select>
+<div id="memberPicker" hidden><label for="notifyMember">Select member</label><select id="notifyMember"><option value="">Loading members…</option></select></div>
+<label for="notifyTitle">Notification title</label><input id="notifyTitle" maxlength="120" placeholder="e.g. Monthly meeting">
+<label for="notifyMessage">Message</label><textarea id="notifyMessage" maxlength="2000" placeholder="Write your announcement..."></textarea>
+<div class="notify-note">Privacy: members can only read, mark as read, or delete notifications addressed to their own account. This tool does not change contributions or M-Pesa records.</div>
+<div class="notify-actions"><button class="send-btn" id="sendNotifyBtn" type="button">Send notification</button><button class="back-btn" type="button" onclick="location.href='admin.html'">Cancel</button></div><div id="notifyStatus" class="notify-status" role="status" aria-live="polite"></div>
+</section></div>
+<script>
+(async function(){
+ const audience=document.getElementById('notifyAudience'), picker=document.getElementById('memberPicker'), member=document.getElementById('notifyMember'), status=document.getElementById('notifyStatus'), button=document.getElementById('sendNotifyBtn');
+ function show(text,ok){status.textContent=text;status.className='notify-status '+(ok?'ok':'err');}
+ audience.addEventListener('change',()=>{picker.hidden=audience.value!=='one';});
+ try{const {data,error}=await db.from('members').select('auth_id,name,phone').eq('is_member',true).in('status',['approved','active']).eq('is_admin',false).order('name');if(error)throw error;member.innerHTML='<option value="">Choose a member</option>'+(data||[]).filter(m=>m.auth_id).map(m=>'<option value="'+m.auth_id+'">'+String(m.name||'Member').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+' — '+String(m.phone||'')+'</option>').join('');}catch(e){member.innerHTML='<option value="">Could not load members</option>';console.error(e);}
+ button.addEventListener('click',async()=>{const title=document.getElementById('notifyTitle').value.trim(), message=document.getElementById('notifyMessage').value.trim();if(!title||!message){show('Enter both a title and message.',false);return;}if(audience.value==='one'&&!member.value){show('Select the member who should receive this notification.',false);return;}button.disabled=true;button.textContent='Sending…';status.className='notify-status';try{const {data,error}=await db.rpc('admin_send_member_notification',{p_title:title,p_message:message,p_recipient_auth_id:audience.value==='one'?member.value:null});if(error)throw error;const count=Number(data||0);if(count===0){show('No eligible active members were found. No notification was sent.',false);}else{show('Sent successfully to '+count+' '+(count===1?'member':'members')+'.',true);document.getElementById('notifyTitle').value='';document.getElementById('notifyMessage').value='';}}catch(e){console.error(e);show(e.message||'Could not send notification.',false);}finally{button.disabled=false;button.textContent='Send notification';}});
+})();
+</script></body></html>
