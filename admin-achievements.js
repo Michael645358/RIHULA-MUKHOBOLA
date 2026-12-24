@@ -42,7 +42,7 @@ async function loadAdminAchievementsPage() {
         if (error) throw error;
 
         const rows = (data || []).map(row => ({
-            name: row.member_name || "Member",
+            name: row.name || row.member_name || "Member",
             net: Number(row.net_savings || 0),
             rank: Number(row.member_rank || 0)
         })).sort((a, b) => a.rank - b.rank);

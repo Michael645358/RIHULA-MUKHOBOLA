@@ -150,7 +150,7 @@ async function loadMembers() {
 
     const { data, error } = await db
         .from("members")
-        .select("*");
+        .select("id,name,phone,role,status,is_admin,is_member,created_at");
 
     if (error) {
         showPopup(error.message, "error");
@@ -276,7 +276,7 @@ async function loadPendingMembers() {
 
     const { data, error } = await db
         .from("members")
-        .select("*")
+        .select("id,name,phone,status,created_at")
         .eq("status", "pending");
 
     if (error) {
@@ -344,11 +344,12 @@ if (slides.length > 0) {
     }, 4000);
 
 }
-function logout() {
-
+async function logout() {
+    try { await db.auth.signOut(); } catch (error) { console.warn("Supabase sign-out failed:", error); }
     localStorage.removeItem("loggedUser");
-
-    window.location.href = "login.html";
+    localStorage.removeItem("rihulaMemberSession");
+    sessionStorage.removeItem("adminVerified");
+    window.location.replace("login.html");
 }
 async function loadLeadership() {
 
@@ -429,7 +430,7 @@ async function loadDashboardStats() {
     // Total Members
     const { data: members } = await db
         .from("members")
-        .select("*");
+        .select("id");
 
     const totalMembers =
 document.getElementById("totalMembers");
@@ -442,7 +443,7 @@ if (totalMembers) {
     // Pending Members
     const { data: pending } = await db
         .from("members")
-        .select("*")
+        .select("id")
         .eq("status", "pending");
 
      
@@ -469,7 +470,7 @@ async function viewHistory(phone, name) {
 
     const { data, error } = await db
         .from("contributions")
-        .select("*")
+        .select("amount,created_at")
         .eq("member_phone", phone)
         .order("created_at", { ascending: false });
 
@@ -556,7 +557,7 @@ async function loadLeaderboard() {
         if (error) throw error;
 
         const rankings = (data || []).map(row => ({
-            name: String(row.member_name || "Member"),
+            name: String(row.name || row.member_name || "Member"),
             total: Number(row.net_savings || 0),
             rank: Number(row.member_rank || 0)
         }));
