@@ -49,40 +49,49 @@
     // Kenyan phone number, resolve that number to the member's registered email.
     if (!loginEmail.includes("@")) {
       const phone = normalizeKenyanPhone(loginId);
-      const { data: phoneMember, error: phoneError } = await db
-        .from("members")
-        .select("email, auth_id, is_member")
-        .eq("phone", phone)
-        .maybeSingle();
+      const { data: phoneLogin, error: phoneLoginError } = await db.functions.invoke("rihula-phone-login", {
+        body: { phone, password }
+      });
 
-      if (phoneError) {
-        console.error("PHONE LOOKUP ERROR:", phoneError);
-        throw new Error("We could not verify that phone number. Please try again.");
+      if (phoneLoginError || !phoneLogin?.session) {
+        console.error("PHONE LOGIN ERROR:", phoneLoginError || phoneLogin?.error);
+        throw new Error(phoneLogin?.error || "We could not verify those login details. Please try again.");
       }
 
-      if (!phoneMember || !phoneMember.email) {
-        throw new Error("No member account was found for that phone number.");
+      const { data: sessionData, error: sessionError } = await db.auth.setSession({
+        access_token: phoneLogin.session.access_token,
+        refresh_token: phoneLogin.session.refresh_token
+      });
+      if (sessionError || !sessionData?.user) {
+        throw new Error("Your login session could not be started. Please try again.");
       }
-
-      loginEmail = String(phoneMember.email).trim().toLowerCase();
     }
 
-    const { data, error } = await db.auth.signInWithPassword({
-      email: loginEmail,
-      password
-    });
+    let signedInUser = null;
+    if (loginEmail.includes("@")) {
+      const { data, error } = await db.auth.signInWithPassword({ email: loginEmail, password });
+      if (error) throw error;
+      signedInUser = data?.user || null;
+    } else {
+      const { data } = await db.auth.getUser();
+      signedInUser = data?.user || null;
+    }
 
-    if (error) throw error;
-    if (!data || !data.user) throw new Error("The login could not be completed.");
+    if (!signedInUser) throw new Error("The login could not be completed.");
 
+    const MEMBER_SAFE_COLUMNS = "id,name,phone,email,auth_id,auth_user_id,role,status,photo_url,online,last_seen,goal,created_at,updated_at,is_admin,is_member,password_set,phone_normalized";
     const { data: member, error: memberError } = await db
       .from("members")
-      .select("*")
-      .eq("auth_id", data.user.id)
+      .select(MEMBER_SAFE_COLUMNS)
+      .eq("auth_id", signedInUser.id)
       .single();
 
     if (memberError || !member) throw new Error("Your member profile could not be found.");
     if (member.is_member !== true) throw new Error("This account does not have member access.");
+    if (["pending", "blocked", "suspended", "inactive", "rejected"].includes(String(member.status || "").toLowerCase())) {
+      await db.auth.signOut();
+      throw new Error("Your RIHULA membership is not active yet. Please contact an administrator.");
+    }
 
     saveSession(member);
     return member;

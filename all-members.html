@@ -200,12 +200,14 @@ async function loadFinance() {
         if (!normalizedPhone) return;
 
         const contributed = Number(
+            row.total_contributions ??
             row.contributions ??
             row.contributed ??
             0
         );
 
         const withdrawn = Number(
+            row.total_withdrawals ??
             row.withdrawals ??
             row.withdrawn ??
             0
@@ -283,7 +285,7 @@ function financeFor(member) {
     body.innerHTML = '<div class="members-loading"><div class="loading-spinner"></div><p>Loading members...</p></div>';
     if (!window.db) return fail("Supabase client is not initialized. Check supabase.js.");
     try {
-      const {data, error} = await window.db.from("members").select("*");
+      const {data, error} = await window.db.from("members").select("id,name,phone,role,status,created_at");
       if (error) throw error;
       await loadFinance();
       all = (data || []).sort((a,b) => {
@@ -397,8 +399,8 @@ function financeFor(member) {
     b.innerHTML="<div class='members-loading'><div class='loading-spinner'></div><p>Loading history...</p></div>";
     try {
       const [{data:c,error:ce},{data:w,error:we}] = await Promise.all([
-        window.db.from("contributions").select("*").eq("member_phone",phone).order("created_at",{ascending:false}),
-        window.db.from("withdrawals").select("*").eq("member_phone",phone).order("created_at",{ascending:false})
+        window.db.from("contributions").select("id,amount,created_at").eq("member_phone",phone).order("created_at",{ascending:false}),
+        window.db.from("withdrawals").select("id,amount,created_at").eq("member_phone",phone).order("created_at",{ascending:false})
       ]);
       if (ce) throw ce; if (we) throw we;
       const items=[
