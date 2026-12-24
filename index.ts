@@ -1,105 +1,120 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://michael645358.github.io",
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json",
 };
-function reply(status: number, body: Record<string, unknown>) {
-  return new Response(JSON.stringify(body), { status, headers: corsHeaders });
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
+  status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+});
+const env = (name: string) => Deno.env.get(name)?.trim() ?? "";
+const b64 = (value: string) => btoa(value);
+const timestamp = () => {
+  const p = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  }).formatToParts(new Date());
+  const v = Object.fromEntries(p.map(x => [x.type, x.value]));
+  return `${v.year}${v.month}${v.day}${v.hour}${v.minute}${v.second}`;
+};
+const normalizePhone = (input: string) => {
+  let p = input.replace(/\D/g, "");
+  if (p.startsWith("0") && p.length === 10) p = "254" + p.slice(1);
+  else if ((p.startsWith("7") || p.startsWith("1")) && p.length === 9) p = "254" + p;
+  return p;
+};
+async function accessToken() {
+  const key = env("MPESA_CONSUMER_KEY"), secret = env("MPESA_CONSUMER_SECRET");
+  if (!key || !secret) throw new Error("Daraja credentials are missing.");
+  const response = await fetch("https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials", {
+    headers: { Authorization: `Basic ${b64(`${key}:${secret}`)}` },
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.access_token) throw new Error(`Daraja authentication failed (${response.status}).`);
+  return data.access_token as string;
 }
-function envKey(jsonName: string, legacyName: string) {
-  const legacy = Deno.env.get(legacyName);
-  if (legacy) return legacy;
-  try { return JSON.parse(Deno.env.get(jsonName) || "{}").default || null; }
-  catch { return null; }
-}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return reply(405, { error: "POST only." });
-  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
-  if (!token) return reply(401, { error: "Please sign in to send a community message." });
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const publishableKey = envKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
-  const secretKey = envKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !publishableKey || !secretKey) return reply(500, { error: "RIHULA chat service is not configured correctly." });
+  if (req.method !== "POST") return reply({ error: "POST only." }, 405);
+
+  const url = env("SUPABASE_URL");
+  const anonKey = env("SUPABASE_ANON_KEY") || env("SUPABASE_PUBLISHABLE_KEY");
+  const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !anonKey || !serviceKey) return reply({ error: "Supabase server configuration is incomplete." }, 500);
+
+  const authorization = req.headers.get("Authorization") || "";
+  const jwt = authorization.replace(/^Bearer\s+/i, "").trim();
+  if (!jwt) return reply({ error: "Please sign in again." }, 401);
+
   let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return reply(400, { error: "Invalid message request." }); }
-  const message = String(body.message || "").trim();
-  const audioUrl = String(body.audio_url || "").trim();
-  if (!message && !audioUrl) return reply(400, { error: "Type a message or attach a voice message first." });
-  if (message.length > 2000) return reply(400, { error: "Messages must be 2,000 characters or fewer." });
-  if (audioUrl) {
+  try { body = await req.json(); } catch { return reply({ error: "Invalid JSON body." }, 400); }
+  const checkoutRequestId = String(body.checkoutRequestId || body.CheckoutRequestID || body.checkout_request_id || "").trim();
+  if (!checkoutRequestId || checkoutRequestId.length > 200) return reply({ error: "Missing or invalid CheckoutRequestID." }, 400);
+
+  const authClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: userData, error: authError } = await authClient.auth.getUser(jwt);
+  if (authError || !userData.user) return reply({ error: "Your session is invalid. Please sign in again." }, 401);
+
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: tx, error } = await admin.from("mpesa_transactions")
+    .select("id,member_auth_id,member_phone,payer_phone,amount,status,mpesa_receipt,result_code,result_description,transaction_date,callback_receipt,callback_amount,callback_phone,callback_received_at,checkout_request_id")
+    .eq("checkout_request_id", checkoutRequestId)
+    .eq("member_auth_id", userData.user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Payment status lookup failed:", error.message);
+    return reply({ error: "Unable to check payment status right now." }, 500);
+  }
+  if (!tx) return reply({ error: "Payment request was not found for your signed-in account." }, 404);
+
+  const status = String(tx.status || "").toLowerCase();
+  if (["success", "paid"].includes(status) && tx.mpesa_receipt) {
+    return reply({ success: true, status: "success", final: true, mpesaReceiptNumber: tx.mpesa_receipt,
+      amount: tx.amount, transactionDate: tx.transaction_date, message: "Payment confirmed and contribution recorded." });
+  }
+  if (["failed", "cancelled"].includes(status)) {
+    return reply({ success: false, status, final: true, message: tx.result_description || "M-Pesa payment was not completed." });
+  }
+
+  if (tx.callback_receipt && Number(tx.callback_amount) === Number(tx.amount)
+      && normalizePhone(String(tx.callback_phone || "")) === normalizePhone(String(tx.payer_phone || ""))) {
     try {
-      const audio = new URL(audioUrl);
-      const base = new URL(supabaseUrl);
-      if (audio.origin !== base.origin || !audio.pathname.startsWith("/storage/v1/object/public/voice-notes/")) {
-        return reply(400, { error: "Voice messages must use the RIHULA voice-notes storage bucket." });
+      const shortcode = env("MPESA_SHORTCODE"), passkey = env("MPESA_PASSKEY");
+      if (!shortcode || !passkey) throw new Error("M-PESA query configuration is incomplete.");
+      const token = await accessToken();
+      const time = timestamp();
+      const password = b64(`${shortcode}${passkey}${time}`);
+      const queryResponse = await fetch("https://api.safaricom.co.ke/mpesa/stkpushquery/v1/query", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ BusinessShortCode: shortcode, Password: password, Timestamp: time, CheckoutRequestID: checkoutRequestId }),
+        signal: AbortSignal.timeout(12000),
+      });
+      const query = await queryResponse.json().catch(() => ({}));
+      if (queryResponse.ok && String(query.ResultCode) === "0") {
+        const { data: confirmed, error: confirmError } = await admin.rpc("rihula_confirm_stk_payment", {
+          p_checkout_request_id: checkoutRequestId,
+          p_receipt: tx.callback_receipt,
+          p_amount: Number(tx.callback_amount),
+          p_phone: normalizePhone(String(tx.callback_phone)),
+          p_transaction_date: tx.callback_received_at || new Date().toISOString(),
+        });
+        if (confirmError || !confirmed?.success) {
+          console.error("Retry confirmation could not record contribution:", confirmError?.message || confirmed);
+          return reply({ success: false, status: "pending", final: false, message: "Payment verification succeeded, but RIHULA is safely retrying the contribution record." });
+        }
+        return reply({ success: true, status: "success", final: true, mpesaReceiptNumber: tx.callback_receipt,
+          amount: tx.amount, transactionDate: tx.callback_received_at, message: "Payment confirmed and contribution recorded." });
       }
-    } catch {
-      return reply(400, { error: "Invalid voice message URL." });
+      console.log("Safaricom STK query still pending/unavailable; will retry on next status check.", query);
+    } catch (retryError) {
+      console.error("STK verification retry failed temporarily:", retryError);
     }
   }
-  const authClient = createClient(supabaseUrl, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: authData, error: authError } = await authClient.auth.getUser(token);
-  const caller = authData?.user;
-  if (authError || !caller?.id) return reply(401, { error: "Your RIHULA session has expired. Sign in again." });
-  const adminClient = createClient(supabaseUrl, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: member, error: memberError } = await adminClient.from("members")
-    .select("auth_id,name,photo_url,is_member,is_admin,status").eq("auth_id", caller.id).maybeSingle();
-  if (memberError) return reply(500, { error: "Could not verify your RIHULA membership." });
-  const status = String(member?.status || "").toLowerCase();
-  const approvedMember = member?.is_member === true && ["approved", "active"].includes(status);
-  const activeAdmin = member?.is_admin === true && !["blocked", "suspended", "inactive"].includes(status);
-  if (!member || member.auth_id !== caller.id || (!approvedMember && !activeAdmin)) {
-    return reply(403, { error: "Only active RIHULA members can send community messages." });
-  }
-  const senderName = String(member.name || "RIHULA Member").trim().slice(0, 100);
-  const { data: saved, error: insertError } = await adminClient.from("messages").insert([{
-    sender_auth_id: caller.id, name: senderName, message, audio_url: audioUrl || null, status: "✓", photo_url: String(member.photo_url || ""),
-  }]).select("id,created_at").single();
-  if (insertError || !saved) {
-    console.error("Community message insert failed:", insertError?.message);
-    return reply(500, { error: "Your message could not be saved. Please try again." });
-  }
-  const webpushrKey = Deno.env.get("WEBPUSHR_API_KEY");
-  const webpushrAuthToken = Deno.env.get("WEBPUSHR_AUTH_TOKEN");
-  if (!webpushrKey || !webpushrAuthToken) {
-    console.error("Community chat push is not configured: Webpushr secrets missing.");
-    return reply(200, { success: true, message_id: saved.id, push_configured: false, push_accepted: 0, push_failed: 0 });
-  }
-  const { data: members, error: recipientsError } = await adminClient.from("members")
-    .select("auth_id,is_member,is_admin,status");
-  if (recipientsError) {
-    console.error("Could not load community push recipients:", recipientsError.message);
-    return reply(200, { success: true, message_id: saved.id, push_configured: true, push_accepted: 0, push_failed: 0 });
-  }
-  const recipients = (members || []).filter((row) => {
-    if (!row.auth_id || row.auth_id === caller.id) return false;
-    const recipientStatus = String(row.status || "").toLowerCase();
-    const eligibleMember = row.is_member === true && ["approved", "active"].includes(recipientStatus);
-    const eligibleAdmin = row.is_admin === true && !["blocked", "suspended", "inactive"].includes(recipientStatus);
-    return eligibleMember || eligibleAdmin;
-  });
-  const preview = (message || "sent a voice message").replace(/\s+/g, " ").slice(0, 180);
-  const results = await Promise.all(recipients.map(async (recipient) => {
-    try {
-      const response = await fetch("https://api.webpushr.com/v1/notification/send/attribute", {
-        method: "POST", headers: { webpushrKey, webpushrAuthToken, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: "New community message", message: (senderName + ": " + preview).slice(0, 255),
-          target_url: "https://michael645358.github.io/RIHULA-MUKHOBOLA/member.html",
-          attribute: { RihulaAuthId: String(recipient.auth_id) }, name: "RIHULA Community Chat", auto_hide: 1,
-        }),
-        signal: AbortSignal.timeout(10000),
-      });
-      const result = await response.json().catch(() => ({}));
-      return response.ok && result.status !== "failure";
-    } catch (error) { console.error("Community push delivery failed:", error); return false; }
-  }));
-  const pushAccepted = results.filter(Boolean).length;
-  const pushFailed = results.length - pushAccepted;
-  return reply(200, { success: true, message_id: saved.id, push_configured: true,
-    recipients: recipients.length, push_accepted: pushAccepted, push_failed: pushFailed });
+
+  return reply({ success: false, status: "pending", final: false,
+    message: "Waiting for Safaricom verification. RIHULA will retry when you check again." });
 });
