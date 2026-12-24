@@ -260,7 +260,7 @@
                 target_auth_id: member.auth_id,
                 title,
                 message,
-                target_url: new URL('member.html#historyScreen', window.location.href).href
+                target_url: new URL('member.html#historyScreen', window.location.href).href  
               }
             });
             if (pushError) {

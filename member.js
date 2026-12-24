@@ -1352,55 +1352,76 @@ async function downloadSavingsAnnualReport() {
 
     try {
         const year = new Date().getFullYear();
+        // Use local calendar-year boundaries, then query the member's own rows.
         const yearStart = new Date(year, 0, 1).toISOString();
+        const nextYearStart = new Date(year + 1, 0, 1).toISOString();
         const [contributionResult, withdrawalResult] = await Promise.all([
-            db.from("contributions").select("amount, created_at").eq("member_phone", String(user.phone)).gte("created_at", yearStart).lte("created_at", new Date().toISOString()),
-            db.from("withdrawals").select("amount, created_at").eq("member_phone", String(user.phone)).gte("created_at", yearStart).lte("created_at", new Date().toISOString())
+            db.from("contributions").select("id, amount, created_at").eq("member_phone", String(user.phone)).gte("created_at", yearStart).lt("created_at", nextYearStart).order("created_at", { ascending: true }),
+            db.from("withdrawals").select("id, amount, reason, created_at").eq("member_phone", String(user.phone)).gte("created_at", yearStart).lt("created_at", nextYearStart).order("created_at", { ascending: true })
         ]);
         if (contributionResult.error) throw contributionResult.error;
         if (withdrawalResult.error) throw withdrawalResult.error;
 
-        const monthRows = Array.from({ length: 12 }, (_, month) => ({
-            month,
-            contributions: 0,
-            withdrawals: 0
-        }));
-        const addRows = (rows, key) => (rows || []).forEach(row => {
-            const date = row.created_at ? new Date(row.created_at) : null;
-            const amount = Number(row.amount || 0);
-            if (!date || Number.isNaN(date.getTime()) || date.getFullYear() !== year || !Number.isFinite(amount)) return;
-            monthRows[date.getMonth()][key] += amount;
-        });
-        addRows(contributionResult.data, "contributions");
-        addRows(withdrawalResult.data, "withdrawals");
+        const monthRows = Array.from({ length: 12 }, (_, month) => ({ month, contributions: 0, withdrawals: 0 }));
+        const transactions = [
+            ...(contributionResult.data || []).map(row => ({
+                id: row.id, type: "Contribution", amount: Number(row.amount || 0),
+                date: row.created_at, displayDate: getContributionCollectionDate(row.created_at) || row.created_at,
+                reference: "RIH-C-" + row.id
+            })),
+            ...(withdrawalResult.data || []).map(row => ({
+                id: row.id, type: "Withdrawal", amount: Number(row.amount || 0),
+                date: row.created_at, displayDate: row.created_at,
+                reference: "RIH-W-" + row.id, reason: row.reason || "Savings withdrawal"
+            }))
+        ].filter(row => {
+            const date = new Date(row.date);
+            return date instanceof Date && !Number.isNaN(date.getTime()) && date.getFullYear() === year && Number.isFinite(row.amount);
+        }).sort((a, b) => new Date(a.date) - new Date(b.date));
 
+        transactions.forEach(row => {
+            const month = new Date(row.date).getMonth();
+            if (row.type === "Contribution") monthRows[month].contributions += row.amount;
+            else monthRows[month].withdrawals += row.amount;
+        });
         const totalContributions = monthRows.reduce((sum, row) => sum + row.contributions, 0);
         const totalWithdrawals = monthRows.reduce((sum, row) => sum + row.withdrawals, 0);
-        const money = amount => "KSh " + Number(amount).toLocaleString("en-KE", { maximumFractionDigits: 2 });
+        const money = amount => "KSh " + Number(amount || 0).toLocaleString("en-KE", { maximumFractionDigits: 2 });
         const lines = [
             "RIHULA MUKHOBOLA - PERSONAL SAVINGS REPORT",
             "Report year: " + year,
             "Member: " + String(user.name || "RIHULA member"),
             "Phone: " + String(user.phone),
             "Generated: " + new Date().toLocaleString("en-GB"),
-            "----------------------------------------------",
-            "TOTAL CONTRIBUTIONS: " + money(totalContributions),
-            "TOTAL WITHDRAWALS: " + money(totalWithdrawals),
-            "NET SAVINGS: " + money(totalContributions - totalWithdrawals),
-            "----------------------------------------------",
+            "SUMMARY",
+            "Total Contributions: " + money(totalContributions),
+            "Total Withdrawals: " + money(totalWithdrawals),
+            "Net Savings: " + money(totalContributions - totalWithdrawals),
             "MONTHLY BREAKDOWN"
         ];
         monthRows.forEach(row => {
             const monthName = new Date(year, row.month, 1).toLocaleDateString("en-GB", { month: "long" });
             lines.push(monthName + ": Contributed " + money(row.contributions) + " | Withdrawn " + money(row.withdrawals) + " | Net " + money(row.contributions - row.withdrawals));
         });
-        lines.push("----------------------------------------------");
-        lines.push("This report summarizes transactions recorded in the RIHULA account.");
+        lines.push("TRANSACTION HISTORY");
+        if (!transactions.length) {
+            lines.push("No transactions found for " + year + ".");
+        } else {
+            transactions.forEach(row => {
+                const date = row.type === "Contribution"
+                    ? formatContributionCollectionDate(row.displayDate)
+                    : new Date(row.displayDate).toLocaleDateString("en-GB");
+                const sign = row.type === "Contribution" ? "+" : "-";
+                lines.push(`${date} | ${row.type} | ${sign}${money(row.amount)} | ${row.reference}`);
+            });
+        }
+        lines.push("This report includes recorded transactions from 1 January to 31 December " + year + ".");
         lines.push("For official M-PESA confirmation, retain your Safaricom message/receipt.");
         lines.push("RIHULA MUKHOBOLA");
 
         const blob = createSimplePdf(lines, "RIHULA PERSONAL SAVINGS REPORT");
         saveStatementPdf(blob, "RIHULA_Savings_Report_" + year + ".pdf", pwaWindow);
+        if (typeof showPopup === "function") showPopup("Your " + year + " savings report is ready to download.", "success");
     } catch (error) {
         if (pwaWindow && !pwaWindow.closed) pwaWindow.close();
         console.error("RIHULA annual savings report error:", error);
@@ -2794,7 +2815,7 @@ function createSimplePdf(lines, title) {
         text(L, 794, "RIHULA MUKHOBOLA", 19, "1 1 1", "F2");
         text(L, 776, "YOUTH ASSOCIATION", 8, "0.85 0.95 0.88", "F1");
         rule(L, 760, R, "0.65 0.82 0.70");
-        text(L, 731, "MEMBER SAVINGS STATEMENT", 15, "1 1 1", "F2");
+        text(L, 731, isAnnualReport ? "ANNUAL SAVINGS REPORT" : "MEMBER SAVINGS STATEMENT", 15, "1 1 1", "F2");
         text(L, 712, "OFFICIAL MEMBER FINANCIAL RECORD", 8, "0.85 0.95 0.88");
         y = 660;
     }
@@ -2816,8 +2837,14 @@ function createSimplePdf(lines, title) {
     const generated = (raw.find(v => v.startsWith("Generated:")) || "Generated:").replace(/^Generated:\s*/, "");
     const txStart = raw.findIndex(v => v.trim() === "TRANSACTION HISTORY");
     const summaryStart = raw.findIndex(v => v.trim() === "SUMMARY");
-    const txLines = txStart >= 0 ? raw.slice(txStart + 1, summaryStart >= 0 ? summaryStart : raw.length).filter(v => v.includes(" | ")) : [];
-    const summaryLines = summaryStart >= 0 ? raw.slice(summaryStart + 1).filter(Boolean) : [];
+    const monthlyStart = raw.findIndex(v => v.trim() === "MONTHLY BREAKDOWN");
+    const txEnd = [summaryStart, monthlyStart].filter(v => v >= 0 && v > txStart);
+    const txLines = txStart >= 0 ? raw.slice(txStart + 1, txEnd.length ? Math.min(...txEnd) : raw.length).filter(v => v.includes(" | ")) : [];
+    const summaryEnd = [monthlyStart, txStart].filter(v => v >= 0 && v > summaryStart);
+    const summaryLines = summaryStart >= 0 ? raw.slice(summaryStart + 1, summaryEnd.length ? Math.min(...summaryEnd) : raw.length).filter(Boolean) : [];
+    const monthlyEnd = txStart >= 0 && txStart > monthlyStart ? txStart : raw.length;
+    const monthlyLines = monthlyStart >= 0 ? raw.slice(monthlyStart + 1, monthlyEnd).filter(Boolean) : [];
+    const isAnnualReport = raw.some(v => /PERSONAL SAVINGS REPORT|ANNUAL SAVINGS REPORT/i.test(v));
 
     newPage();
     section("Member information");
@@ -2842,6 +2869,17 @@ function createSimplePdf(lines, title) {
         text(x + 8, y - 29, item[1], 10, i === 2 ? green : dark, "F2");
     });
     y -= 66;
+
+    if (monthlyLines.length) {
+        section("Monthly breakdown");
+        monthlyLines.forEach((entry, index) => {
+            if (y < 75) newPage();
+            if (index % 2 === 0) rect(L, y - 8, R - L, 19, "0.97 0.98 0.97");
+            text(L + 8, y, entry, 7.5, dark);
+            y -= 20;
+        });
+        y -= 5;
+    }
 
     section("Transaction history");
     // Table heading

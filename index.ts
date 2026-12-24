@@ -6,83 +6,142 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
 };
-function json(status: number, body: Record<string, unknown>) {
+
+function reply(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
+
 function envKey(jsonName: string, legacyName: string) {
   const legacy = Deno.env.get(legacyName);
   if (legacy) return legacy;
-  try { return JSON.parse(Deno.env.get(jsonName) || "{}").default || null; }
-  catch { return null; }
+  try {
+    return JSON.parse(Deno.env.get(jsonName) || "{}").default || null;
+  } catch {
+    return null;
+  }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return json(405, { error: "Method not allowed" });
+  if (req.method !== "POST") return reply(405, { error: "POST only." });
 
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
-  if (!token) return json(401, { error: "A signed-in administrator is required." });
+  if (!token) return reply(401, { error: "Please sign in to send a community message." });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const publishableKey = envKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
   const secretKey = envKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
-  const webpushrKey = Deno.env.get("WEBPUSHR_API_KEY");
-  const webpushrAuthToken = Deno.env.get("WEBPUSHR_AUTH_TOKEN");
-  if (!supabaseUrl || !publishableKey || !secretKey || !webpushrKey || !webpushrAuthToken) {
-    return json(500, { error: "Server configuration is incomplete. Check Edge Function secrets." });
+  if (!supabaseUrl || !publishableKey || !secretKey) {
+    return reply(500, { error: "RIHULA chat service is not configured correctly." });
   }
 
   let body: Record<string, unknown>;
   try { body = await req.json(); }
-  catch { return json(400, { error: "Request body must be valid JSON." }); }
+  catch { return reply(400, { error: "Invalid message request." }); }
 
-  const targetAuthId = String(body.target_auth_id || "");
-  const title = String(body.title || "").trim();
   const message = String(body.message || "").trim();
-  const targetUrl = String(body.target_url || "https://michael645358.github.io/RIHULA-MUKHOBOLA/member.html");
-  if (!targetAuthId || targetAuthId.length > 100 || !title || title.length > 100 || !message || message.length > 255) {
-    return json(400, { error: "Provide target_auth_id, a title (max 100 characters), and message (max 255 characters)." });
-  }
-  if (!targetUrl.startsWith("https://michael645358.github.io/RIHULA-MUKHOBOLA/")) {
-    return json(400, { error: "target_url must point to the official RIHULA website." });
-  }
+  if (!message) return reply(400, { error: "Type a message first." });
+  if (message.length > 2000) return reply(400, { error: "Messages must be 2,000 characters or fewer." });
 
-  const authClient = createClient(supabaseUrl, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const authClient = createClient(supabaseUrl, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   const { data: authData, error: authError } = await authClient.auth.getUser(token);
   const caller = authData?.user;
-  if (authError || !caller?.id) return json(401, { error: "Your session is invalid or expired." });
+  if (authError || !caller?.id) return reply(401, { error: "Your RIHULA session has expired. Sign in again." });
 
-  const adminClient = createClient(supabaseUrl, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: admin, error: adminError } = await adminClient
-    .from("members").select("auth_id, is_admin, status").eq("auth_id", caller.id).maybeSingle();
-  if (adminError) return json(500, { error: "Could not verify administrator permissions." });
-  const adminStatus = String(admin?.status || "").toLowerCase();
-  if (!admin || admin.is_admin !== true || ["blocked", "suspended", "inactive"].includes(adminStatus)) {
-    return json(403, { error: "Only active RIHULA administrators can send member notifications." });
-  }
-
-  const { data: target, error: targetError } = await adminClient
-    .from("members").select("auth_id, is_member, status").eq("auth_id", targetAuthId).maybeSingle();
-  if (targetError) return json(500, { error: "Could not verify the target member." });
-  if (!target || target.auth_id !== targetAuthId || target.is_member !== true || String(target.status || "").toLowerCase() !== "approved") {
-    return json(404, { error: "The target is not an approved RIHULA member." });
-  }
-
-  const providerResponse = await fetch("https://api.webpushr.com/v1/notification/send/attribute", {
-    method: "POST",
-    headers: { webpushrKey, webpushrAuthToken, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      title, message, target_url: targetUrl,
-      attribute: { RihulaAuthId: targetAuthId },
-      name: "RIHULA member notification",
-      auto_hide: 1,
-    }),
+  const adminClient = createClient(supabaseUrl, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
   });
-  const raw = await providerResponse.text();
-  let provider: Record<string, unknown> = {};
-  try { provider = JSON.parse(raw); } catch { provider = { raw: raw.slice(0, 500) }; }
-  if (!providerResponse.ok || provider.status === "failure") {
-    return json(502, { error: "Webpushr rejected the notification.", provider });
+
+  const { data: member, error: memberError } = await adminClient
+    .from("members")
+    .select("auth_id,name,photo_url,is_member,is_admin,status")
+    .eq("auth_id", caller.id)
+    .maybeSingle();
+
+  if (memberError) return reply(500, { error: "Could not verify your RIHULA membership." });
+
+  const status = String(member?.status || "").toLowerCase();
+  const approvedMember = member?.is_member === true && status === "approved";
+  const activeAdmin = member?.is_admin === true && !["blocked", "suspended", "inactive"].includes(status);
+  if (!member || member.auth_id !== caller.id || (!approvedMember && !activeAdmin)) {
+    return reply(403, { error: "Only approved RIHULA members can send community messages." });
   }
-  return json(200, { success: true, provider });
+
+  const senderName = String(member.name || "RIHULA Member").trim().slice(0, 100);
+  const { data: saved, error: insertError } = await adminClient
+    .from("messages")
+    .insert([{
+      name: senderName,
+      message,
+      status: "✓",
+      photo_url: String(member.photo_url || ""),
+    }])
+    .select("id,created_at")
+    .single();
+
+  if (insertError || !saved) {
+    console.error("Community message insert failed:", insertError?.message);
+    return reply(500, { error: "Your message could not be saved. Please try again." });
+  }
+
+  const webpushrKey = Deno.env.get("WEBPUSHR_API_KEY");
+  const webpushrAuthToken = Deno.env.get("WEBPUSHR_AUTH_TOKEN");
+  if (!webpushrKey || !webpushrAuthToken) {
+    console.error("Community chat push is not configured: Webpushr secrets missing.");
+    return reply(200, { success: true, message_id: saved.id, push_configured: false, push_accepted: 0, push_failed: 0 });
+  }
+
+  const { data: members, error: recipientsError } = await adminClient
+    .from("members")
+    .select("auth_id,is_member,is_admin,status");
+
+  if (recipientsError) {
+    console.error("Could not load community push recipients:", recipientsError.message);
+    return reply(200, { success: true, message_id: saved.id, push_configured: true, push_accepted: 0, push_failed: 0 });
+  }
+
+  const recipients = (members || []).filter((row) => {
+    if (!row.auth_id || row.auth_id === caller.id) return false;
+    const recipientStatus = String(row.status || "").toLowerCase();
+    const eligibleMember = row.is_member === true && recipientStatus === "approved";
+    const eligibleAdmin = row.is_admin === true && !["blocked", "suspended", "inactive"].includes(recipientStatus);
+    return eligibleMember || eligibleAdmin;
+  });
+
+  const preview = message.replace(/\s+/g, " ").slice(0, 180);
+  const results = await Promise.all(recipients.map(async (recipient) => {
+    try {
+      const response = await fetch("https://api.webpushr.com/v1/notification/send/attribute", {
+        method: "POST",
+        headers: { webpushrKey, webpushrAuthToken, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: "New community message",
+          message: (senderName + ": " + preview).slice(0, 255),
+          target_url: "https://michael645358.github.io/RIHULA-MUKHOBOLA/member.html",
+          attribute: { RihulaAuthId: String(recipient.auth_id) },
+          name: "RIHULA Community Chat",
+          auto_hide: 1,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const result = await response.json().catch(() => ({}));
+      return response.ok && result.status !== "failure";
+    } catch (error) {
+      console.error("Community push delivery failed:", error);
+      return false;
+    }
+  }));
+
+  const pushAccepted = results.filter(Boolean).length;
+  const pushFailed = results.length - pushAccepted;
+  return reply(200, {
+    success: true,
+    message_id: saved.id,
+    push_configured: true,
+    recipients: recipients.length,
+    push_accepted: pushAccepted,
+    push_failed: pushFailed,
+  });
 });
