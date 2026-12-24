@@ -6,142 +6,52 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
 };
-
-function reply(status: number, body: Record<string, unknown>) {
-  return new Response(JSON.stringify(body), { status, headers: corsHeaders });
-}
-
-function envKey(jsonName: string, legacyName: string) {
-  const legacy = Deno.env.get(legacyName);
-  if (legacy) return legacy;
-  try {
-    return JSON.parse(Deno.env.get(jsonName) || "{}").default || null;
-  } catch {
-    return null;
-  }
-}
+const reply = (status: number, body: Record<string, unknown>) =>
+  new Response(JSON.stringify(body), { status, headers: corsHeaders });
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply(405, { error: "POST only." });
 
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
-  if (!token) return reply(401, { error: "Please sign in to send a community message." });
+  if (!token) return reply(401, { error: "Please sign in again." });
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const publishableKey = envKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
-  const secretKey = envKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !publishableKey || !secretKey) {
-    return reply(500, { error: "RIHULA chat service is not configured correctly." });
-  }
+  const url = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !anonKey || !serviceKey) return reply(500, { error: "RIHULA chat service is not configured." });
 
   let body: Record<string, unknown>;
-  try { body = await req.json(); }
-  catch { return reply(400, { error: "Invalid message request." }); }
+  try { body = await req.json(); } catch { return reply(400, { error: "Invalid delete request." }); }
+  const messageId = Number(body.message_id);
+  if (!Number.isSafeInteger(messageId) || messageId <= 0) return reply(400, { error: "Invalid message ID." });
 
-  const message = String(body.message || "").trim();
-  if (!message) return reply(400, { error: "Type a message first." });
-  if (message.length > 2000) return reply(400, { error: "Messages must be 2,000 characters or fewer." });
-
-  const authClient = createClient(supabaseUrl, publishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data: authData, error: authError } = await authClient.auth.getUser(token);
+  const auth = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: authData, error: authError } = await auth.auth.getUser(token);
   const caller = authData?.user;
-  if (authError || !caller?.id) return reply(401, { error: "Your RIHULA session has expired. Sign in again." });
+  if (authError || !caller?.id) return reply(401, { error: "Your session has expired. Sign in again." });
 
-  const adminClient = createClient(supabaseUrl, secretKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const { data: member, error: memberError } = await adminClient
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: member, error: memberError } = await admin
     .from("members")
-    .select("auth_id,name,photo_url,is_member,is_admin,status")
+    .select("auth_id,is_member,is_admin,status")
     .eq("auth_id", caller.id)
     .maybeSingle();
-
-  if (memberError) return reply(500, { error: "Could not verify your RIHULA membership." });
+  if (memberError) return reply(500, { error: "Could not verify your RIHULA account." });
 
   const status = String(member?.status || "").toLowerCase();
-  const approvedMember = member?.is_member === true && status === "approved";
-  const activeAdmin = member?.is_admin === true && !["blocked", "suspended", "inactive"].includes(status);
-  if (!member || member.auth_id !== caller.id || (!approvedMember && !activeAdmin)) {
-    return reply(403, { error: "Only approved RIHULA members can send community messages." });
+  const eligible = !!member && member.auth_id === caller.id &&
+    (member.is_admin === true || (member.is_member === true && ["approved", "active"].includes(status))) &&
+    !["blocked", "suspended", "inactive", "rejected"].includes(status);
+  if (!eligible) return reply(403, { error: "You do not have permission to delete community messages." });
+
+  let query = admin.from("messages").delete().eq("id", messageId);
+  if (member.is_admin !== true) query = query.eq("sender_auth_id", caller.id);
+  const { data: deleted, error: deleteError } = await query.select("id").maybeSingle();
+  if (deleteError) {
+    console.error("Community message delete failed:", deleteError.message);
+    return reply(500, { error: "The message could not be deleted. Please try again." });
   }
-
-  const senderName = String(member.name || "RIHULA Member").trim().slice(0, 100);
-  const { data: saved, error: insertError } = await adminClient
-    .from("messages")
-    .insert([{
-      name: senderName,
-      message,
-      status: "✓",
-      photo_url: String(member.photo_url || ""),
-    }])
-    .select("id,created_at")
-    .single();
-
-  if (insertError || !saved) {
-    console.error("Community message insert failed:", insertError?.message);
-    return reply(500, { error: "Your message could not be saved. Please try again." });
-  }
-
-  const webpushrKey = Deno.env.get("WEBPUSHR_API_KEY");
-  const webpushrAuthToken = Deno.env.get("WEBPUSHR_AUTH_TOKEN");
-  if (!webpushrKey || !webpushrAuthToken) {
-    console.error("Community chat push is not configured: Webpushr secrets missing.");
-    return reply(200, { success: true, message_id: saved.id, push_configured: false, push_accepted: 0, push_failed: 0 });
-  }
-
-  const { data: members, error: recipientsError } = await adminClient
-    .from("members")
-    .select("auth_id,is_member,is_admin,status");
-
-  if (recipientsError) {
-    console.error("Could not load community push recipients:", recipientsError.message);
-    return reply(200, { success: true, message_id: saved.id, push_configured: true, push_accepted: 0, push_failed: 0 });
-  }
-
-  const recipients = (members || []).filter((row) => {
-    if (!row.auth_id || row.auth_id === caller.id) return false;
-    const recipientStatus = String(row.status || "").toLowerCase();
-    const eligibleMember = row.is_member === true && recipientStatus === "approved";
-    const eligibleAdmin = row.is_admin === true && !["blocked", "suspended", "inactive"].includes(recipientStatus);
-    return eligibleMember || eligibleAdmin;
-  });
-
-  const preview = message.replace(/\s+/g, " ").slice(0, 180);
-  const results = await Promise.all(recipients.map(async (recipient) => {
-    try {
-      const response = await fetch("https://api.webpushr.com/v1/notification/send/attribute", {
-        method: "POST",
-        headers: { webpushrKey, webpushrAuthToken, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: "New community message",
-          message: (senderName + ": " + preview).slice(0, 255),
-          target_url: "https://michael645358.github.io/RIHULA-MUKHOBOLA/member.html",
-          attribute: { RihulaAuthId: String(recipient.auth_id) },
-          name: "RIHULA Community Chat",
-          auto_hide: 1,
-        }),
-        signal: AbortSignal.timeout(10000),
-      });
-      const result = await response.json().catch(() => ({}));
-      return response.ok && result.status !== "failure";
-    } catch (error) {
-      console.error("Community push delivery failed:", error);
-      return false;
-    }
-  }));
-
-  const pushAccepted = results.filter(Boolean).length;
-  const pushFailed = results.length - pushAccepted;
-  return reply(200, {
-    success: true,
-    message_id: saved.id,
-    push_configured: true,
-    recipients: recipients.length,
-    push_accepted: pushAccepted,
-    push_failed: pushFailed,
-  });
+  if (!deleted) return reply(403, { error: "You can delete only messages you sent." });
+  return reply(200, { success: true, message_id: deleted.id });
 });
