@@ -1,106 +1,32 @@
 async function addMember() {
-
-    const name =
-    document.getElementById("memberName").value.trim();
-
-const phone =
-    document.getElementById("memberPhone").value.trim();
-
-const password =
-    document.getElementById("memberPassword").value;
-
-const answer1 =
-    document.getElementById("answer1").value;
-
-const answer2 =
-    document.getElementById("answer2").value;
-
-const idNumber =
-    document.getElementById("idNumber").value;
-
-    console.log("Supabase object:", supabase);
-
-    try {
-
-        const { error } = await db
-            .from("members")
-            .insert([
-                {
-    name: name,
-    phone: phone,
-    password: password,
-    answer1: answer1,
-    answer2: answer2,
-    id_number: idNumber,
-    role: "member",
-    status: "pending"
-}
-            ]);
-
-        if (error) {
-            showPopup("SUPABASE ERROR: " + error.message);
-        } else {
-            showPopup("Member Added Successfully");
-        }
-
-    } catch(err) {
-        showPopup("CATCH ERROR: " + err.message);
+    if (typeof showPopup === "function") {
+        showPopup("Use the secure RIHULA member registration page. Member passwords must never be stored in the members table.", "info");
     }
+    return false;
 }
 
 async function loadStats() {
-
-    const { count: memberCount } = await db
-        .from("members")
-        .select("*", { count: "exact", head: true });
-
-    const { data: contributions, error } = await db
-        .from("contributions")
-        .select("amount");
-
-    console.log("Contributions Data:", contributions);
-    console.log("Contributions Error:", error);
-
-    let total = 0;
-
-    (contributions || []).forEach(item => {
-        total += Number(item.amount || 0);
-    });
-
-    console.log("Total Contributions:", total);
-
-    const totalMembers = document.getElementById("totalMembers");
-
-    if (totalMembers) {
-        totalMembers.innerText = memberCount || 0;
-    }
-
-    const totalSavings = document.getElementById("totalSavings");
-
-    if (totalSavings) {
-        totalSavings.innerText = "KSh " + total.toLocaleString();
+    try {
+        const { data, error } = await db.rpc("get_public_association_stats");
+        if (error) throw error;
+        const stats = data || {};
+        const totalMembers = document.getElementById("totalMembers");
+        if (totalMembers) totalMembers.textContent = Number(stats.total_members || 0).toLocaleString("en-KE");
+        const totalSavings = document.getElementById("totalSavings");
+        if (totalSavings) totalSavings.textContent = "KSh " + Number(stats.total_contributions || 0).toLocaleString("en-KE");
+    } catch (error) {
+        console.error("RIHULA public statistics could not load:", error);
     }
 }
+
 async function loadGroupSavings() {
-
-    const { data, error } = await db
-        .from("contributions")
-        .select("amount");
-
-    if (error) return;
-
-    let total = 0; 
-
-    data.forEach(item => {
-        total += Number(item.amount);
-    });
-
-    const adminElement =
-        document.getElementById("adminGroupSavings");
-
-    if (adminElement) {
-        adminElement.innerText =
-            "KSh " + total.toLocaleString();
+    try {
+        const { data, error } = await db.rpc("get_public_association_stats");
+        if (error) throw error;
+        const adminElement = document.getElementById("adminGroupSavings");
+        if (adminElement) adminElement.textContent = "KSh " + Number(data?.total_contributions || 0).toLocaleString("en-KE");
+    } catch (error) {
+        console.error("RIHULA public group total could not load:", error);
     }
 }
 
@@ -177,7 +103,7 @@ async function loadMembers() {
 
     const { data, error } = await db
         .from("members")
-        .select("*");
+        .select("id,name,phone,role,status,created_at");
 
     if (error) {
         showPopup(error.message);
@@ -415,7 +341,7 @@ async function loadPendingMembers() {
 
     const { data, error } = await db
         .from("members")
-        .select("*")
+        .select("id,name,phone,status,created_at")
         .eq("status", "pending");
 
     if (error) {
@@ -485,21 +411,16 @@ if (slides.length > 0) {
     }, 4000);
 
 }
-function logout() {
-
-    const user = JSON.parse(localStorage.getItem("loggedUser"));
-
-    if (user) {
-        db.from("members")
-          .update({
-              online: false,
-              last_seen: new Date().toISOString()
-          })
-          .eq("phone", user.phone);
+async function logout() {
+    const user = JSON.parse(localStorage.getItem("loggedUser") || "null");
+    if (user?.phone && window.db) {
+        try {
+            await db.from("members").update({ online: false, last_seen: new Date().toISOString() }).eq("phone", user.phone);
+        } catch (error) { console.warn("Could not update online status during sign-out:", error); }
     }
-
+    try { await db.auth.signOut(); } catch (error) { console.warn("Supabase sign-out failed:", error); }
     localStorage.removeItem("loggedUser");
+    localStorage.removeItem("rihulaMemberSession");
     sessionStorage.removeItem("adminVerified");
-
-    window.location.href = "login.html";
+    window.location.replace("login.html");
 }

@@ -1,0 +1,15 @@
+RIHULA V3 STABILITY UPGRADE — DEPLOYMENT
+
+1. Keep a backup of the current GitHub Pages files and Supabase database before publishing.
+2. Upload/replace the website files with the contents of this ZIP in the existing GitHub Pages repository root. Keep the existing root layout; do not move HTML/CSS/JS into new folders.
+3. In Supabase Dashboard > SQL Editor, run RIHULA_V3_STABILITY_MIGRATION.sql once, after the new frontend is live.
+4. Confirm the following Edge Functions are active in Supabase:
+   - rihula-phone-login (verify_jwt=false; function performs member lookup and Supabase password authentication server-side)
+   - rehula-mpesa-status (verify_jwt=true)
+   - community-chat-send (verify_jwt=true)
+   - community-chat-delete (verify_jwt=true)
+5. Confirm the existing Edge Function secrets are present: SUPABASE_URL, SUPABASE_ANON_KEY or SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY. Do not put the service-role key in website files.
+6. Test phone login, email login, text chat, voice-note upload/playback/deletion, M-Pesa status polling, and a controlled payment before announcing the release.
+7. After a successful deployment, clear the site's old service-worker cache by reloading the app once online. The updated sw.js uses a new cache name.
+
+The SQL migration creates the voice-notes bucket and policies, adds authenticated message sender/audio columns, creates safe member-presence and public leaderboard RPCs, updates aggregate public statistics, removes confirmed duplicate RLS policies, and restricts the detailed finance leaderboard to administrators. Run it once after the updated frontend files are live. No financial/member rows are deleted by the migration.

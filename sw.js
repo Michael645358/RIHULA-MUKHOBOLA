@@ -7,7 +7,7 @@ try {
   console.warn("RIHULA Webpushr worker library could not be loaded:", error);
 }
 
-const CACHE = "rihula-v29-2026-12-22-webpushr-worker";
+const CACHE = "rihula-v30-2026-12-24-security-chat-finance";
 const CACHE_PREFIX = "rihula-";
 const CORE = [
   "./",
