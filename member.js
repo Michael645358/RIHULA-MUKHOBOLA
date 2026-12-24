@@ -197,7 +197,7 @@ async function loadMemberData() {
     let user = null;
     const { data, error } = await db
         .from("members")
-        .select("*")
+        .select("id,name,phone,email,auth_id,auth_user_id,role,status,photo_url,online,last_seen,goal,created_at,updated_at,is_admin,is_member,password_set,phone_normalized")
         .eq("auth_id", authData.user.id)
         .single();
 
@@ -289,10 +289,7 @@ async function logout() {
             })
             .eq("phone", user.phone);
 
-        if (error) {
-            showPopup(error.message);
-            return;
-        }
+        if (error) console.warn("Could not update member online status during sign-out:", error.message);
     }
 
     try { await window.RihulaPush?.logout?.(); } catch (e) { console.warn("Webpushr sign-out cleanup failed", e); }
@@ -433,7 +430,7 @@ async function showProfile() {
     let user = JSON.parse(localStorage.getItem("loggedUser"));
     if (!user) return;
 
-    const { data } = await db.from("members").select("*").eq("phone", user.phone).single();
+    const { data } = await db.from("members").select("id,name,phone,email,auth_id,auth_user_id,role,status,photo_url,online,last_seen,goal,created_at,updated_at,is_admin,is_member,password_set,phone_normalized").eq("phone", user.phone).single();
     if (data) {
         user = data;
         localStorage.setItem("loggedUser", JSON.stringify(user));
@@ -613,78 +610,33 @@ document.addEventListener("keydown", function (event) {
 });
 
 async function loadGroupMembers() {
-
-    const { data, error } = await db
-        .from("members")
-        .select("name, phone, photo_url, online, role")
-data.sort((a, b) => {
-
-    const leaderOrder = {
-        "Chairperson": 1,
-        "Secretary": 2,
-        "Treasurer": 3
-    };
-
-    const aOrder = leaderOrder[a.role] || 99;
-    const bOrder = leaderOrder[b.role] || 99;
-
-    if (aOrder !== bOrder) {
-        return aOrder - bOrder;
-    }
-
-    return a.name.localeCompare(b.name);
-
-});
+    const { data, error } = await db.rpc("get_public_member_presence");
     const container = document.getElementById("membersContainer");
-
+    if (!container) return;
     if (error) {
-    console.log(error);
-    container.innerHTML = `<p>${error.message}</p>`;
-    return;
-}
-
-    if (!data || data.length === 0) {
+        container.innerHTML = `<p>${String(error.message || "Unable to load members.")}</p>`;
+        return;
+    }
+    const leaderOrder = { chairperson: 1, chairman: 1, secretary: 2, treasurer: 3, organiser: 4, organizer: 4 };
+    const rows = (data || []).slice().sort((a, b) => {
+        const aOrder = leaderOrder[String(a.role || "").toLowerCase()] || 99;
+        const bOrder = leaderOrder[String(b.role || "").toLowerCase()] || 99;
+        return aOrder - bOrder || String(a.name || "").localeCompare(String(b.name || ""));
+    });
+    if (!rows.length) {
         container.innerHTML = "<p>No members found.</p>";
         return;
     }
-
-    container.innerHTML = "";
-
-    data.forEach(member => {
-
-        container.innerHTML += `
-            <div class="card">
-                <img src="${member.photo_url || 'images/logo.jpg'}"
-                     class="leader-photo association-member-photo"
-                     alt="${member.name || 'Member'} photo"
-                     onclick="openAssociationPhoto(this.src)">
-
-                <h3>${member.name}</h3>
-                
-                <p class="member-position">
-${member.role || "👤 Member"}
-</p>
-
-<p>
-    ${member.online ? "🟢 Online" : "⚫ Offline"}
-</p>
-
-<div class="leader-buttons">
-
-    <a href="tel:${member.phone}" class="leader-btn">
-    📞 Call
-</a>
-
-<a href="https://wa.me/254${member.phone.toString().replace(/^0/, "")}" class="leader-btn">
-    💬 WhatsApp
-</a>
-    
-    
-
-</div>
-        `;
-    });
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#039;"}[c]));
+    container.innerHTML = rows.map(member => `
+      <div class="card">
+        <img src="${esc(member.photo_url || "images/logo.jpg")}" class="leader-photo association-member-photo" alt="${esc(member.name || "Member")} photo" onclick="openAssociationPhoto(this.src)">
+        <h3>${esc(member.name || "Member")}</h3>
+        <p class="member-position">${esc(member.role || "Member")}</p>
+        <p>${member.online === true ? "🟢 Online" : "⚫ Offline"}</p>
+      </div>`).join("");
 }
+
 async function loadGroupGoal() {
     const money = value => "KSh " + Number(value || 0).toLocaleString("en-KE");
     const setText = (id, value) => {
@@ -1969,26 +1921,15 @@ async function sendMessage() {
         return;
     }
 
-    const { error } = await db
-        .from("messages")
-        .insert([
-         {
-    name: user.name,
-    message: message,
-    status: "✓",
-    photo_url: user.photo_url || ""
-}
-
-        ]);
-
-    if (error) {
-        showPopup(error.message);
-        return;
+    try {
+        const { data, error } = await db.functions.invoke("community-chat-send", { body: { message } });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.error || "Your message could not be sent.");
+        document.getElementById("chatMessage").value = "";
+        await loadMessages();
+    } catch (error) {
+        showPopup(error?.message || "Your message could not be sent.");
     }
-
-    document.getElementById("chatMessage").value = "";
-
-    loadMessages();
 }
 let mediaRecorder;
 let audioChunks = [];
@@ -2015,11 +1956,16 @@ async function startRecording() {
         type: "audio/webm"
     });
 
-    const fileName = `voice_${Date.now()}.webm`;
+    const user = JSON.parse(localStorage.getItem("loggedUser") || "null");
+    if (!user?.auth_id) {
+        showPopup("Please sign in again before sending a voice message.");
+        return;
+    }
+    const fileName = `${user.auth_id}/voice_${Date.now()}.webm`;
 
 const { error } = await db.storage
     .from("voice-notes")
-    .upload(fileName, audioBlob);
+    .upload(fileName, audioBlob, { contentType: "audio/webm", upsert: false });
     
     if (error) {
         showPopup("Upload failed");
@@ -2033,23 +1979,16 @@ const { data: publicUrlData } = db.storage
 const audioUrl = publicUrlData.publicUrl;
     console.log("Voice URL:", audioUrl);
 
-    const user = JSON.parse(localStorage.getItem("loggedUser"));
+    const { data: sent, error: msgError } = await db.functions.invoke("community-chat-send", {
+    body: { message: "", audio_url: audioUrl }
+});
 
-const { error: msgError } = await db
-    .from("messages")
-    .insert([{
-        name: user.name,
-        message: "",
-        audio_url: audioUrl,
-        status: "✓",
-        photo_url: user.photo_url
-    }]);
-
-if (msgError) {
-    console.error(msgError);
-    showPopup("Failed to send voice message.");
+if (msgError || !sent?.success) {
+    console.error(msgError || sent?.error);
+    showPopup(sent?.error || "Failed to send voice message.");
 } else {
     showPopup("Voice message sent.");
+    await loadMessages();
 }
 };
 
@@ -2084,17 +2023,9 @@ async function loadMessages() {
 const user =
         JSON.parse(localStorage.getItem("loggedUser"));
 
-    await db
-        .from("messages")
-        .update({ status: "read" })
-        .neq("name", user.name)
-        .eq("status", "✓");
-
-updateUnreadCount();
-
     const { data, error } = await db
         .from("messages")
-        .select("*")
+        .select("id,sender_auth_id,name,message,audio_url,photo_url,status,created_at")
         .order("created_at", { ascending: true });
 
     if (error) {
@@ -2112,7 +2043,7 @@ updateUnreadCount();
     data.forEach(item => {
 
         const mine =
-            item.name === user.name;
+            !!user.auth_id && String(item.sender_auth_id || "") === String(user.auth_id);
 
         const time =
             new Date(item.created_at)
@@ -2134,14 +2065,7 @@ updateUnreadCount();
     <h4>${item.name}</h4>
 </div>
 
-            ${item.audio_url
-    ? `<audio controls style="width:100%;">
-           <source  src="${item.audio_url}"
-           type="audio/webm">
-           Your browser does not support audio.
-       </audio>`
-    : `<p>${item.message}</p>`
-}
+            ${item.audio_url ? `<audio controls style="width:100%;"><source src="${item.audio_url}" type="audio/webm"></audio>` : `<p>${item.message || ""}</p>`}
 
 
             <div class="chat-footer">
@@ -2157,8 +2081,9 @@ updateUnreadCount();
         `;
     });
 
-    container.scrollTop =
-        container.scrollHeight;
+    container.scrollTop = container.scrollHeight;
+    if (user?.auth_id) localStorage.setItem(`rihulaChatLastRead:${user.auth_id}`, new Date().toISOString());
+    updateUnreadCount();
 }
 /*
 setInterval(() => {
@@ -2179,36 +2104,24 @@ setInterval(() => {
 }, 5000);
 */
 async function updateUnreadCount() {
-    try {
-        await window.waitForRihulaDb();
-    } catch (error) {
-        console.warn("RIHULA: Database not ready yet.", error.message);
-        return;
-    }
+    try { await window.waitForRihulaDb(); }
+    catch (error) { console.warn("RIHULA: Database not ready yet.", error.message); return; }
 
-
-    const user =
-        JSON.parse(localStorage.getItem("loggedUser"));
-
-    const { data, error } = await db
-        .from("messages")
-        .select("*")
-        .neq("name", user.name)
-        .eq("status", "✓");
-
+    const user = JSON.parse(localStorage.getItem("loggedUser") || "null");
+    if (!user?.auth_id) return;
+    const lastRead = localStorage.getItem(`rihulaChatLastRead:${user.auth_id}`) || "1970-01-01T00:00:00.000Z";
+    const { data, error } = await db.from("messages")
+        .select("id")
+        .neq("sender_auth_id", user.auth_id)
+        .gt("created_at", lastRead);
     if (error) return;
-
-    const badge =
-        document.getElementById("unreadBadge");
+    const badge = document.getElementById("unreadBadge");
     if (!badge) return;
-
     const count = data ? data.length : 0;
-
     badge.innerText = count;
-
-    badge.style.display =
-        count > 0 ? "flex" : "none";
+    badge.style.display = count > 0 ? "flex" : "none";
 }
+
 async function updateOnlineStatus(isOnline) {
     try {
         await window.waitForRihulaDb();
@@ -2232,121 +2145,59 @@ async function updateOnlineStatus(isOnline) {
         .eq("phone", user.phone);
 }
 async function loadOnlineMembers() {
-    try {
-        await window.waitForRihulaDb();
-    } catch (error) {
-        console.warn("RIHULA: Database not ready yet.", error.message);
-        return;
-    }
+    try { await window.waitForRihulaDb(); }
+    catch (error) { console.warn("RIHULA: Database not ready yet.", error.message); return; }
 
-
-    const fiveMinutesAgo =
-new Date(Date.now() - 5 * 60 * 1000).toISOString();
-
-const { data, error } = await db
-    .from("members")
-    .select("name, photo_url, last_seen");
-
+    const { data, error } = await db.rpc("get_public_member_presence");
     if (error) return;
-
-    const container =
-        document.getElementById("onlineMembers");
-
+    const container = document.getElementById("onlineMembers");
     if (!container) return;
-
     container.innerHTML = "";
 
-    data.forEach(member => {
-
-    let status = "⚫ Offline";
-
-if (member.last_seen) {
-
-    const diffMinutes = Math.floor(
-        (Date.now() - new Date(member.last_seen)) / 60000
-    );
-
-    if (diffMinutes < 5) {
-        status = "🟢 Online";
-    } else if (diffMinutes < 60) {
-        status = ` ${diffMinutes} min ago`;
-    } else if (diffMinutes < 1440) {
-        status = `${Math.floor(diffMinutes / 60)} hr ago`;
-    } else {
-        status = `${Math.floor(diffMinutes / 1440)} day(s) ago`;
-    }
+    (data || []).forEach(member => {
+        let status = "⚫ Offline";
+        if (member.last_seen) {
+            const diffMinutes = Math.max(0, Math.floor((Date.now() - new Date(member.last_seen)) / 60000));
+            if (member.online === true) status = "🟢 Online";
+            else if (diffMinutes < 60) status = `${diffMinutes} min ago`;
+            else if (diffMinutes < 1440) status = `${Math.floor(diffMinutes / 60)} hr ago`;
+            else status = `${Math.floor(diffMinutes / 1440)} day(s) ago`;
+        }
+        const name = String(member.name || "Member");
+        const photo = String(member.photo_url || "images/logo.jpg");
+        const firstName = name.split(/\s+/)[0];
+        const esc = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#039;"}[c]));
+        container.insertAdjacentHTML("beforeend", `
+          <div class="online-user" onclick="showMemberStatus('${esc(name)}','${esc(photo)}','${esc(member.last_seen || "")}')">
+            <div style="position:relative;display:inline-block;">
+              <img src="${esc(photo)}" class="online-avatar" alt="">
+              ${member.online === true ? '<span style="position:absolute;bottom:2px;right:2px;width:12px;height:12px;background:#22c55e;border:2px solid white;border-radius:50%;"></span>' : ""}
+            </div>
+            <small>${esc(firstName)}</small>
+            <div><strong>${esc(firstName)}</strong><br><small>${esc(status)}</small></div>
+          </div>`);
+    });
 }
 
-const firstName = member.name.split(" ")[0];
-
-container.innerHTML += `
-<div class="online-user"
-     onclick="showMemberStatus(
-        '${member.name}',
-        '${member.photo_url || "images/logo.jpg"}',
-        '${member.last_seen || ""}'
-     )">
-
-    <div style="position:relative;display:inline-block;">
-        <img src="${member.photo_url || 'images/logo.jpg'}"
-             class="online-avatar">
-
-        ${status === "🟢 Online"
-        ? `<span style="
-            position:absolute;
-            bottom:2px;
-            right:2px;
-            width:12px;
-            height:12px;
-            background:#22c55e;
-            border:2px solid white;
-            border-radius:50%;
-        "></span>`
-        : ""}
-    </div>
-
-    <small>${firstName}</small>
-
-</div>
-    <div>
-    <strong>${member.name.split(" ")[0]}</strong> <br>
-        <small>${status === "🟢 Online" ? "Online" : status}</small>
-    </div>
-
-    </div>
-</div>
-`;
-});
-}
 async function loadOfflineMembers() {
-
-    const { data, error } = await db
-        .from("members")
-        .select("name, photo_url, last_seen")
-        .eq("online", false);
-
+    const { data, error } = await db.rpc("get_public_member_presence");
     if (error) return;
-
-    console.log(data);
+    return (data || []).filter(member => member.online !== true);
 }
+
 async function deleteMessage(id) {
-
     const confirmDelete = await showConfirm("Delete this message? This cannot be undone.", { title: "Delete message", confirmText: "Delete", danger: true });
-
     if (!confirmDelete) return;
-
-    const { error } = await db
-        .from("messages")
-        .delete()
-        .eq("id", id);
-
-    if (error) {
-        showPopup(error.message);
-        return;
+    try {
+        const { data, error } = await db.functions.invoke("community-chat-delete", { body: { message_id: Number(id) } });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.error || "You can delete only messages you sent.");
+        await loadMessages();
+    } catch (error) {
+        showPopup(error?.message || "The message could not be deleted.");
     }
-
-    loadMessages();
 }
+
 async function updateLastSeen() {
     try {
         await window.waitForRihulaDb();
@@ -2424,38 +2275,17 @@ function closeMessageMenu() {
 }
 
 async function deleteSelectedMessage() {
-
-    const user =
-        JSON.parse(localStorage.getItem("loggedUser"));
-
-    const { data, error } = await db
-        .from("messages")
-        .select("*")
-        .eq("id", selectedMessageId)
-        .single();
-
-    if (error) {
-        showPopup(error.message);
-        return;
+    try {
+        const { data, error } = await db.functions.invoke("community-chat-delete", {
+            body: { message_id: Number(selectedMessageId) }
+        });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.error || "You can delete only messages you sent.");
+        closeMessageMenu();
+        await loadMessages();
+    } catch (error) {
+        showPopup(error?.message || "The message could not be deleted.");
     }
-
-    if (data.name !== user.name) {
-        showPopup("You can only delete your own messages");
-        return;
-    }
-
-    const { error: deleteError } = await db
-        .from("messages")
-        .delete()
-        .eq("id", selectedMessageId);
-
-    if (deleteError) {
-        showPopup(deleteError.message);
-        return;
-    }
-
-    closeMessageMenu();
-    loadMessages();
 }
 
 async function copySelectedMessage() {

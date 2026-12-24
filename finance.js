@@ -76,23 +76,9 @@
       };
     }
 
-    // Safe compatibility fallback for an older/missing finance RPC.
-    const [cResult, wResult] = await Promise.all([
-      db.from("contributions").select("amount"),
-      db.from("withdrawals").select("amount")
-    ]);
-
-    if (cResult.error) throw cResult.error;
-    if (wResult.error) throw wResult.error;
-
-    const contributions = (cResult.data || []).reduce((sum, row) => sum + money(row.amount), 0);
-    const withdrawals = (wResult.data || []).reduce((sum, row) => sum + money(row.amount), 0);
-
-    return {
-      contributions,
-      withdrawals,
-      net: Math.max(contributions - withdrawals, 0)
-    };
+    // Never fall back to reading every member's financial rows from the browser.
+    // If the aggregate RPC is unavailable, surface the error instead of bypassing RLS.
+    throw error;
   }
 
 
@@ -237,7 +223,7 @@
         if (!Number.isFinite(rank) || rank < 1) rank = 0;
         let totalMembers = Math.max(rank, 1);
         try {
-          const { data: leaderboardRows, error: leaderboardError } = await db.rpc("get_finance_leaderboard");
+          const { data: leaderboardRows, error: leaderboardError } = await db.rpc("get_public_finance_leaderboard");
           if (!leaderboardError && Array.isArray(leaderboardRows) && leaderboardRows.length) {
             totalMembers = leaderboardRows.length;
           }
@@ -368,11 +354,11 @@
     if (!container) return;
 
     try {
-      const { data, error } = await db.rpc("get_finance_leaderboard");
+      const { data, error } = await db.rpc("get_public_finance_leaderboard");
       if (error) throw error;
 
       const rankings = (data || []).map(row => ({
-        name: row.member_name || "Member",
+        name: row.member_name || row.name || "Member",
         total: money(row.net_savings),
         rank: Number(row.member_rank || 0)
       }));
