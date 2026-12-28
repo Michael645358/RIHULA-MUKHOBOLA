@@ -392,7 +392,7 @@ function openMemberScreen(id, addHistory = true) {
         item.classList.remove("is-active");
         item.removeAttribute("aria-current");
     });
-    const navMap = { dashboardScreen: 0, historyScreen: 3, profileScreen: 4 };
+    const navMap = { dashboardScreen: 0, contributeScreen: 1, historyScreen: 3, profileScreen: 4 };
     if (Object.prototype.hasOwnProperty.call(navMap, id)) {
         const activeItem = document.querySelectorAll(".bottom-nav .nav-item")[navMap[id]];
         if (activeItem) {
@@ -1318,7 +1318,7 @@ async function downloadSavingsAnnualReport() {
         const transactions = [
             ...(contributionResult.data || []).map(row => ({
                 id: row.id, type: "Contribution", amount: Number(row.amount || 0),
-                date: row.created_at, displayDate: getContributionCollectionDate(row.created_at) || row.created_at,
+                date: row.created_at, displayDate: row.created_at,
                 reference: "RIH-C-" + row.id
             })),
             ...(withdrawalResult.data || []).map(row => ({
@@ -1361,8 +1361,8 @@ async function downloadSavingsAnnualReport() {
         } else {
             transactions.forEach(row => {
                 const date = row.type === "Contribution"
-                    ? formatContributionCollectionDate(row.displayDate)
-                    : new Date(row.displayDate).toLocaleDateString("en-GB");
+                    ? formatActualContributionDate(row.displayDate)
+                    : formatActualContributionDate(row.displayDate);
                 const sign = row.type === "Contribution" ? "+" : "-";
                 lines.push(`${date} | ${row.type} | ${sign}${money(row.amount)} | ${row.reference}`);
             });
@@ -1896,8 +1896,54 @@ function showAI() {
 
 
 function showDashboard() {
-    openMemberScreen("dashboardScreen", false);
+    openMemberScreen("dashboardScreen", true);
 }
+
+function showRanks() {
+    openMemberScreen("dashboardScreen", true);
+    const rank = document.getElementById("myRank");
+    if (rank) rank.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* One native Android/browser Back stack for member screens and bottom tabs. */
+(function installRihulaMemberBackNavigation() {
+    if (window.__rihulaMemberBackNavigationInstalled) return;
+    window.__rihulaMemberBackNavigationInstalled = true;
+
+    const validScreens = new Set(getRihulaMemberScreenIds());
+    const initialScreen = document.querySelector("#dashboardScreen.active") ? "dashboardScreen" : "dashboardScreen";
+    if (!history.state || !history.state.rihulaScreenId) {
+        history.replaceState({ ...(history.state || {}), rihulaScreenId: initialScreen }, "", location.pathname + location.search + "#" + initialScreen);
+    }
+
+    window.addEventListener("popstate", function (event) {
+        const target = event.state && event.state.rihulaScreenId;
+        if (target && validScreens.has(target)) {
+            window.__rihulaHandlingPopState = true;
+            try {
+                openMemberScreen(target, false);
+                if (target === "historyScreen") {
+                    try {
+                        const user = JSON.parse(localStorage.getItem("loggedUser") || "null") || {};
+                        if (user.phone && typeof loadContributionHistory === "function") loadContributionHistory(user.phone);
+                    } catch (_) {}
+                }
+            } finally {
+                window.__rihulaHandlingPopState = false;
+            }
+            return;
+        }
+
+        /* At the dashboard, keep the app in place unless the member confirms exit. */
+        const leave = window.confirm("Do you want to leave RIHULA?");
+        if (leave) {
+            window.location.href = "index.html";
+        } else {
+            history.pushState({ rihulaScreenId: "dashboardScreen" }, "", location.pathname + location.search + "#dashboardScreen");
+            openMemberScreen("dashboardScreen", false);
+        }
+    });
+})();
 
 function showChat() {
     openMemberScreen("chatScreen");
@@ -2852,7 +2898,7 @@ async function downloadStatement() {
             ...(contributions || []).map(item => ({
                 type: "Contribution",
                 amount: Number(item.amount || 0),
-                date: getContributionCollectionDate(item.created_at) || item.created_at,
+                date: item.created_at,
                 reference: "RIH-C-" + item.id
             })),
             ...(withdrawals || []).map(item => ({
@@ -2889,9 +2935,7 @@ async function downloadStatement() {
             lines.push("No transactions found.");
         } else {
             transactions.forEach(item => {
-                const date = item.type === "Contribution"
-                    ? formatContributionCollectionDate(item.date)
-                    : new Date(item.date).toLocaleDateString("en-GB");
+                const date = formatActualContributionDate(item.date);
                 const sign = item.type === "Contribution" ? "+" : "-";
                 lines.push(`${date} | ${item.type} | ${sign}KSh ${item.amount.toLocaleString()} | ${item.reference}`);
             });
