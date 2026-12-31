@@ -1,0 +1,32 @@
+/* Redundant in-app Back controls are replaced by Android/browser system Back. */
+button.back-btn,
+button.back-button,
+button.profile-panel-back,
+button.modern-back,
+button.group-back-btn,
+a.af-back,
+button[aria-label="Back"],
+button[aria-label="Go back"] {
+  display: none !important;
+}
+
+
+/* Shared mobile interaction polish (visual only; no layout or data changes). */
+:where(button, [role="button"], a, input, select, textarea) {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button, [role="button"], a):focus-visible {
+  outline: 3px solid rgba(8, 127, 91, .48) !important;
+  outline-offset: 3px !important;
+}
+:where(button, [role="button"]) {
+  touch-action: manipulation;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, [role="button"], a) {
+    transition: filter .16s ease, transform .16s ease;
+  }
+  :where(button, [role="button"]):active {
+    transform: scale(.98);
+  }
+}
