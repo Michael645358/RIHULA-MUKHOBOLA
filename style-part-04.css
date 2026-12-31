@@ -1,0 +1,1225 @@
+
+
+/* TOP BAR */
+
+.group-goal-topbar {
+    position: relative;
+    margin-bottom: 22px;
+}
+
+.group-back-btn {
+    border: none;
+    background: #087f4f;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0, 100, 60, 0.18);
+}
+
+.group-goal-topbar h2 {
+    text-align: center;
+    color: #087f4f;
+    font-size: 27px;
+    margin: -42px 0 0;
+    pointer-events: none;
+}
+
+
+/* MAIN GOAL */
+
+.goal-main-card {
+    background: white;
+    border-radius: 24px;
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    margin-bottom: 14px;
+}
+
+.goal-icon {
+    font-size: 42px;
+    margin-bottom: 5px;
+}
+
+.goal-label {
+    color: #087f4f;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.goal-main-card h1 {
+    margin: 10px 0 2px;
+    font-size: 38px;
+    color: #10251b;
+}
+
+.goal-main-card p {
+    margin: 0;
+    color: #777;
+}
+
+
+/* SUMMARY */
+
+.goal-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.goal-stat {
+    background: white;
+    border-radius: 20px;
+    padding: 18px 15px;
+    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.07);
+}
+
+.goal-stat-icon {
+    display: block;
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+.goal-stat-label {
+    display: block;
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.goal-stat strong {
+    display: block;
+    color: #087f4f;
+    font-size: 22px;
+}
+
+
+/* PROGRESS */
+
+.goal-progress-card {
+    background: white;
+    border-radius: 22px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.07);
+}
+
+.goal-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.goal-progress-header div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.goal-progress-header strong {
+    color: #087f4f;
+    font-size: 19px;
+}
+
+.goal-progress-track {
+    width: 100%;
+    height: 13px;
+    background: #e8eee9;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.goal-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #08a84f;
+    border-radius: 20px;
+    transition: width 0.7s ease;
+}
+
+.goal-progress-card p {
+    text-align: center;
+    color: #555;
+    font-weight: 600;
+    margin: 10px 0 0;
+}
+
+
+.group-goal-member-summary {
+    margin-top: 0;
+    margin-bottom: 14px;
+}
+
+.group-goal-member-summary .goal-stat {
+    min-height: 104px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 380px) {
+    .group-goal-member-summary .goal-stat {
+        min-height: 100px;
+    }
+}
+
+
+/* CONTRIBUTION DAYS */
+
+.contribution-days-card {
+    background: white;
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.07);
+}
+
+.contribution-days-card h3 {
+    color: #087f4f;
+    margin: 0 0 6px;
+}
+
+.contribution-days-card p {
+    color: #777;
+    margin: 0 0 14px;
+}
+
+.contribution-days {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.contribution-day {
+    background: #f1f8f4;
+    border-radius: 14px;
+    padding: 14px 10px;
+    text-align: center;
+}
+
+.contribution-day span {
+    display: block;
+    color: #087f4f;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.contribution-day small {
+    display: block;
+    margin-top: 8px;
+    color: #087f4f;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.contribution-day strong {
+    display: block;
+    margin-top: 4px;
+    color: #183328;
+}
+
+.contribution-days-card small {
+    display: block;
+    text-align: center;
+    color: #888;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 380px) {
+
+    .goal-main-card h1 {
+        font-size: 32px;
+    }
+
+    .goal-stat strong {
+        font-size: 19px;
+    }
+
+    .group-goal-topbar h2 {
+        font-size: 23px;
+    }
+}
+/* =================================
+   PROFILE PASSWORD SECTION
+================================= */
+
+.password-card {
+    padding: 22px;
+}
+
+.password-card h3 {
+    color: #087f4f;
+    text-align: center;
+    margin: 0 0 18px;
+    font-size: 21px;
+}
+
+
+.password-input {
+    position: relative;
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+
+.password-input input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 52px 14px 15px;
+    border: 1px solid #dce5df;
+    border-radius: 13px;
+    background: #f8fbf9;
+    font-size: 16px;
+    outline: none;
+}
+
+
+.password-input input:focus {
+    border-color: #087f4f;
+    box-shadow: 0 0 0 3px rgba(8, 127, 79, 0.10);
+}
+
+
+.password-input button {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    width: 38px;
+    height: 38px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: transparent;
+    color: #087f4f;
+
+    font-size: 18px;
+    cursor: pointer;
+}
+
+
+.password-input button:active {
+    background: #e8f5ee;
+}
+
+
+.password-update-btn {
+    width: 100%;
+    margin-top: 6px;
+    padding: 14px;
+    border-radius: 13px;
+    font-size: 16px;
+    font-weight: 700;
+}
+.add-member-page{
+    width:100%;
+    padding:30px 15px 80px;
+    box-sizing:border-box;
+    display:block !important;
+}
+
+.add-member-card{
+    width:100%;
+    max-width:650px;
+    margin:0 auto !important;
+    padding:28px 22px !important;
+    box-sizing:border-box;
+    display:block !important;
+}
+
+.add-member-title{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.add-member-title h2{
+    color:#0b6623;
+    font-size:28px;
+    margin:0 0 8px;
+}
+
+.add-member-title p{
+    color:#6b756e;
+    font-size:14px;
+    margin:0;
+}
+
+.member-form{
+    width:100%;
+    display:block !important;
+}
+
+.form-group{
+    width:100%;
+    margin-bottom:17px;
+    display:block !important;
+}
+
+.form-group label{
+    display:block !important;
+    margin-bottom:7px;
+    color:#174c2c;
+    font-size:14px;
+    font-weight:700;
+}
+
+.member-form .form-group input{
+    display:block !important;
+    width:100% !important;
+    height:52px !important;
+    min-height:52px !important;
+    padding:13px 15px !important;
+    margin:0 !important;
+    box-sizing:border-box !important;
+    border:1px solid #d7e2dc !important;
+    border-radius:13px !important;
+    background:#fff !important;
+    color:#17251c !important;
+    font-size:16px !important;
+}
+
+.member-form .form-group input:focus{
+    border-color:#16803a !important;
+    outline:none !important;
+    box-shadow:0 0 0 4px rgba(22,128,58,.10) !important;
+}
+
+.add-member-submit,
+.back-dashboard-btn{
+    display:block !important;
+    width:100% !important;
+    height:52px !important;
+    margin:10px 0 0 !important;
+    border:0 !important;
+    border-radius:13px !important;
+    font-size:16px !important;
+    font-weight:700 !important;
+    cursor:pointer;
+}
+
+.add-member-submit{
+    background:#0b6623 !important;
+    color:#fff !important;
+}
+
+.back-dashboard-btn{
+    background:#e8f5ec !important;
+    color:#0b6623 !important;
+}
+
+.add-member-submit:hover{
+    background:#15803d !important;
+}
+
+.back-dashboard-btn:hover{
+    background:#d8eddf !important;
+}
+
+@media(max-width:480px){
+
+    .add-member-page{
+        padding:20px 10px 70px;
+    }
+
+    .add-member-card{
+        padding:22px 15px !important;
+        border-radius:18px !important;
+    }
+
+    .add-member-title h2{
+        font-size:25px;
+    }
+}
+/* =========================================================
+   ADMIN LOGIN FIX
+   ========================================================= */
+
+.admin-login-page{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:70px 20px;
+    background:#f4f8f5;
+}
+
+.admin-login-card{
+    width:100%;
+    max-width:500px;
+    padding:35px;
+    background:#fff;
+    border:1px solid #e1ebe5;
+    border-radius:24px;
+    box-shadow:0 15px 40px rgba(20,55,35,.10);
+}
+
+.admin-login-card h1{
+    margin:0 0 8px;
+    color:#087f3e;
+    font-size:38px;
+    line-height:1.15;
+}
+
+.admin-login-card p{
+    margin:0 0 25px;
+    color:#718078;
+}
+
+.admin-login-form{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+
+.admin-login-form input{
+    width:100%;
+    height:52px;
+    padding:12px 15px;
+    border:1px solid #dce7e0;
+    border-radius:13px;
+    background:#fbfdfb;
+    font-size:16px;
+    outline:none;
+}
+
+.admin-login-form input:focus{
+    border-color:#087f3e;
+    box-shadow:0 0 0 4px rgba(8,127,62,.08);
+}
+
+.admin-login-form button{
+    width:100%;
+    min-height:52px;
+    border:0;
+    border-radius:13px;
+    background:#087f3e;
+    color:#fff;
+    font-size:16px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.admin-login-form button:hover{
+    background:#075e2b;
+}
+
+@media(max-width:560px){
+    .admin-login-page{
+        padding:40px 15px;
+    }
+
+    .admin-login-card{
+        padding:25px 20px;
+        border-radius:20px;
+    }
+
+    .admin-login-card h1{
+        font-size:32px;
+    }
+}
+/* =========================================================
+   MY ACHIEVEMENTS - MEMBER DASHBOARD CARD
+   ========================================================= */
+
+.my-achievements-card-section {
+    width: 100%;
+    margin: 18px 0;
+}
+
+.my-achievements-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    padding: 18px;
+
+    border: 1px solid #cfe9dd;
+    border-radius: 20px;
+
+    background: #ffffff;
+
+    box-shadow: 0 8px 24px rgba(0, 80, 50, 0.08);
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        border-color 0.18s ease;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+.my-achievements-card:hover {
+    transform: translateY(-2px);
+    border-color: #1aa56f;
+    box-shadow: 0 12px 28px rgba(0, 80, 50, 0.12);
+}
+
+.my-achievements-card:active {
+    transform: scale(0.985);
+}
+
+.my-achievements-icon {
+    width: 58px;
+    height: 58px;
+
+    flex: 0 0 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 18px;
+
+    background: #e5f8ef;
+
+    font-size: 30px;
+}
+
+.my-achievements-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.my-achievements-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.my-achievements-title-row h2 {
+    margin: 0;
+
+    color: #123c2c;
+
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.my-achievements-arrow {
+    flex: 0 0 auto;
+
+    color: #078451;
+
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.my-achievements-content > p {
+    margin: 5px 0 0;
+
+    color: #687872;
+
+    font-size: 14px;
+}
+
+.my-latest-achievement {
+    color: #078451 !important;
+
+    font-weight: 700;
+}
+
+@media (max-width: 480px) {
+
+    .my-achievements-card {
+        padding: 15px;
+        gap: 13px;
+        border-radius: 18px;
+    }
+
+    .my-achievements-icon {
+        width: 52px;
+        height: 52px;
+        flex-basis: 52px;
+
+        border-radius: 15px;
+
+        font-size: 27px;
+    }
+
+    .my-achievements-title-row h2 {
+        font-size: 17px;
+    }
+
+    .my-achievements-content > p {
+        font-size: 13px;
+    }
+
+    .my-achievements-arrow {
+        font-size: 22px;
+    }
+}
+/* =========================================================
+   MEMBER DASHBOARD - MY ACHIEVEMENTS PREVIEW CARD
+   ========================================================= */
+
+.member-achievements-preview {
+    width: 100%;
+    margin: 18px 0;
+    padding: 0;
+}
+
+.member-achievements-card {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 100%;
+    min-height: 118px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+
+    margin: 0;
+    padding: 18px;
+
+    background: #ffffff;
+    color: #123c2d;
+
+    border: 1px solid #d7eee4;
+    border-radius: 20px;
+
+    box-shadow: 0 8px 24px rgba(0, 80, 50, 0.08);
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        border-color 0.18s ease;
+
+    font-family: inherit;
+}
+
+.member-achievements-card:hover {
+    transform: translateY(-2px);
+    border-color: #12a66f;
+    box-shadow: 0 12px 28px rgba(0, 80, 50, 0.12);
+}
+
+.member-achievements-card:active {
+    transform: scale(0.985);
+}
+
+.member-achievements-icon {
+    width: 58px;
+    height: 58px;
+
+    flex: 0 0 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 18px;
+
+    background: #e6f8ef;
+
+    font-size: 30px;
+    line-height: 1;
+}
+
+.member-achievements-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.member-achievements-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.member-achievements-heading h2 {
+    margin: 0;
+
+    color: #123c2d;
+
+    font-size: 19px;
+    line-height: 1.2;
+
+    font-weight: 800;
+}
+
+.member-achievements-heading p {
+    margin: 5px 0 0;
+
+    color: #687a73;
+
+    font-size: 14px;
+    line-height: 1.3;
+}
+
+.member-achievements-arrow {
+    flex: 0 0 auto;
+
+    color: #078451;
+
+    font-size: 34px;
+    line-height: 1;
+
+    font-weight: 400;
+}
+
+.member-achievements-latest {
+    margin-top: 8px;
+
+    color: #078451;
+
+    font-size: 13px;
+    line-height: 1.35;
+
+    font-weight: 700;
+}
+
+@media (max-width: 480px) {
+
+    .member-achievements-card {
+        min-height: 108px;
+        padding: 15px;
+        gap: 12px;
+
+        border-radius: 18px;
+    }
+
+    .member-achievements-icon {
+        width: 52px;
+        height: 52px;
+        flex-basis: 52px;
+
+        border-radius: 15px;
+
+        font-size: 27px;
+    }
+
+    .member-achievements-heading h2 {
+        font-size: 17px;
+    }
+
+    .member-achievements-heading p {
+        font-size: 13px;
+    }
+
+    .member-achievements-latest {
+        font-size: 12px;
+    }
+
+    .member-achievements-arrow {
+        font-size: 30px;
+    }
+}
+/* =========================================================
+   DASHBOARD - ANNOUNCEMENT & ACHIEVEMENTS BUTTONS
+   ========================================================= */
+.dashboard-feature-buttons {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.dashboard-feature-button {
+    width: 100%;
+    min-height: 64px;
+    padding: 14px 10px;
+    border-radius: 16px;
+    border: 1px solid #d7eee4;
+    background: #ffffff;
+    color: #123c2d;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 80, 50, 0.07);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dashboard-feature-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgba(0, 80, 50, 0.11);
+}
+
+.dashboard-feature-button:active {
+    transform: scale(0.98);
+}
+
+@media (max-width: 480px) {
+    .dashboard-feature-buttons {
+        gap: 10px;
+        margin: 15px 0;
+    }
+
+    .dashboard-feature-button {
+        min-height: 58px;
+        padding: 12px 6px;
+        border-radius: 14px;
+        font-size: 14px;
+    }
+}
+
+/* =========================================================
+   RIHULA MEMBER NAVIGATION - SINGLE SCREEN MODE
+   Only the active member screen may be visible.
+   ========================================================= */
+#dashboardScreen,
+#historyScreen,
+#announcementsScreen,
+#profileScreen,
+#leadersScreen,
+#groupMembersScreen,
+#groupGoalScreen,
+#contributeScreen,
+#chatScreen,
+#aiScreen {
+    box-sizing: border-box;
+}
+
+#dashboardScreen:not(.active),
+#historyScreen:not(.active),
+#announcementsScreen:not(.active),
+#profileScreen:not(.active),
+#leadersScreen:not(.active),
+#groupMembersScreen:not(.active),
+#groupGoalScreen:not(.active),
+#contributeScreen:not(.active),
+#chatScreen:not(.active),
+#aiScreen:not(.active),
+#dashboardScreen[hidden],
+#historyScreen[hidden],
+#announcementsScreen[hidden],
+#profileScreen[hidden],
+#leadersScreen[hidden],
+#groupMembersScreen[hidden],
+#groupGoalScreen[hidden],
+#contributeScreen[hidden],
+#chatScreen[hidden],
+#aiScreen[hidden] {
+    display: none !important;
+}
+
+#dashboardScreen.active,
+#historyScreen.active,
+#announcementsScreen.active,
+#profileScreen.active,
+#leadersScreen.active,
+#groupMembersScreen.active,
+#groupGoalScreen.active,
+#contributeScreen.active,
+#chatScreen.active,
+#aiScreen.active {
+    display: block !important;
+}
+
+/* RIHULA MEMBER NAVIGATION: only one screen can be visible. */
+#dashboardScreen:not(.active),
+#historyScreen:not(.active),
+#announcementsScreen:not(.active),
+#profileScreen:not(.active),
+#leadersScreen:not(.active),
+#groupMembersScreen:not(.active),
+#groupGoalScreen:not(.active),
+#contributeScreen:not(.active),
+#chatScreen:not(.active),
+#aiScreen:not(.active),
+#dashboardScreen[hidden],
+#historyScreen[hidden],
+#announcementsScreen[hidden],
+#profileScreen[hidden],
+#leadersScreen[hidden],
+#groupMembersScreen[hidden],
+#groupGoalScreen[hidden],
+#contributeScreen[hidden],
+#chatScreen[hidden],
+#aiScreen[hidden] {
+    display: none !important;
+}
+
+#dashboardScreen.active,
+#historyScreen.active,
+#announcementsScreen.active,
+#profileScreen.active,
+#leadersScreen.active,
+#groupMembersScreen.active,
+#groupGoalScreen.active,
+#contributeScreen.active,
+#chatScreen.active,
+#aiScreen.active {
+    display: block !important;
+}
+
+
+/* RIHULA language setting */
+.language-card { margin-top: 18px; }
+.language-help, .language-saved { color: #667085; margin: 6px 0 12px; }
+.language-select { width: 100%; padding: 13px 14px; border: 1px solid #d0d5dd; border-radius: 12px; background: #fff; font-size: 16px; }
+.language-card label { display:block; font-weight:600; margin: 10px 0 7px; }
+
+
+/* =========================================================
+   RIHULA FINAL MEMBER BOTTOM NAV FIX - 2026-09-06
+   The original .bottom-nav is the real navigation in member.html.
+   The V3 injected navigation is hidden to prevent duplicate/overlap.
+   ========================================================= */
+body.r3-member-page {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+}
+
+.bottom-nav {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+    min-height: 72px !important;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) !important;
+    margin: 0 !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    align-items: stretch !important;
+    justify-content: initial !important;
+    background: rgba(255,255,255,.96) !important;
+    border: 1px solid rgba(210,230,222,.95) !important;
+    border-radius: 20px 20px 0 0 !important;
+    box-shadow: 0 -8px 30px rgba(7,63,50,.16) !important;
+    z-index: 10000 !important;
+    overflow: hidden !important;
+}
+
+.bottom-nav .nav-item {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 7px 2px !important;
+    border-radius: 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    font-size: 19px !important;
+    line-height: 1 !important;
+    color: #63716c !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    text-align: center !important;
+}
+
+.bottom-nav .nav-item span {
+    display: block !important;
+    margin: 0 !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    color: inherit !important;
+}
+
+.bottom-nav .nav-item:first-child {
+    background: #e7f6ee !important;
+    color: #087f55 !important;
+}
+
+/* Hide the V3 generated duplicate navigation. */
+.r3-bottom-nav { display: none !important; }
+
+@media (min-width: 761px) {
+    .bottom-nav { max-width: 760px !important; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; }
+}
+
+/* =========================================================
+   ASSOCIATION MEMBERS - PHOTO OVERLAY
+   The overlay lives inside #groupMembersScreen. It is NOT fixed
+   to the browser/page, so it stays within the Association Members area.
+========================================================= */
+#groupMembersScreen {
+    position: relative;
+    min-height: calc(100dvh - 130px);
+}
+
+.association-photo-overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+    background: rgba(5, 20, 12, 0.72);
+    border-radius: inherit;
+    z-index: 100;
+}
+
+.association-photo-overlay.is-open {
+    display: flex;
+}
+
+.association-photo-viewer {
+    position: relative;
+    max-width: min(88vw, 520px);
+    max-height: min(82%, 620px);
+    padding: 10px;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 18px 50px rgba(0,0,0,.35);
+}
+
+.association-photo-viewer img {
+    display: block;
+    width: min(78vw, 460px);
+    height: min(72vh, 560px);
+    max-width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: 18px;
+}
+
+.association-photo-close {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    width: 42px;
+    height: 42px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #0b6623;
+    color: #fff;
+    font-size: 28px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,.28);
+    z-index: 2;
+}
+
+.association-photo-close:active {
+    transform: scale(.94);
+}
+
+.association-member-photo {
+    cursor: zoom-in;
+}
+
+@media (max-width: 600px) {
+    .association-photo-overlay {
+        padding: 18px;
+    }
+
+    .association-photo-viewer {
+        max-width: 86vw;
+        max-height: 76vh;
+        padding: 8px;
+    }
+
+    .association-photo-viewer img {
+        width: 78vw;
+        height: 65vh;
+        max-height: 65vh;
+    }
+
+    .association-photo-close {
+        width: 40px;
+        height: 40px;
+        top: -12px;
+        right: -12px;
+    }
+}
+
+
+/* =========================================
+   CALCULATED RIHULA GROUP GOAL — FIXED DATA UI
+   ========================================= */
+.goal-loading{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px}
+.goal-spinner{width:16px;height:16px;border:2px solid rgba(8,127,79,.18);border-top-color:#087f4f;border-radius:50%;animation:rihulaGoalSpin .8s linear infinite;display:inline-block}
+@keyframes rihulaGoalSpin{to{transform:rotate(360deg)}}
+.goal-empty-state,.goal-error-state{padding:18px 12px;text-align:center;border-radius:15px;background:#f7fbf9;border:1px dashed rgba(8,127,79,.18)}
+.goal-empty-state>span,.goal-error-state>span{display:block;font-size:28px;margin-bottom:7px}
+.goal-empty-state strong,.goal-error-state strong{display:block;color:#1d3931;font-size:14px}
+.goal-empty-state small,.goal-error-state small{display:block;color:#7b8783;font-size:11px;line-height:1.45;margin:5px auto 0;max-width:340px}
+.goal-error-state button{margin-top:11px;border:0;border-radius:10px;padding:9px 14px;background:#087f4f;color:#fff;font-weight:800;cursor:pointer}
+.member-goal-row{animation-delay:var(--goal-row-delay,0ms)!important}
+.member-goal-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:#e8f7f0;color:#087f4f;font-size:12px;font-weight:900}
+.member-goal-info{flex:1;min-width:0}
+.member-goal-progress{height:5px;background:#e6eeeb;border-radius:99px;overflow:hidden;margin-top:7px;max-width:180px}
+.member-goal-progress span{display:block;height:100%;background:#087f4f;border-radius:99px;transition:width .6s ease}
+@media(max-width:600px){
+  .group-goal-mini-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .group-goal-mini-stat{padding:11px 7px}
+  .member-goal-row{gap:8px;padding:11px 9px}
+  .member-goal-avatar{width:34px;height:34px;flex-basis:34px;font-size:11px}
+  .member-goal-values strong{font-size:12px}
+  .member-goal-values small{font-size:9px}
+}
+
+/* =========================================
+   CALCULATED RIHULA GROUP GOAL
+   ========================================= */
+.group-goal-meaning-card,
+.member-goal-breakdown-card {
+    background: rgba(255,255,255,.96);
+    border: 1px solid rgba(8,127,79,.10);
+    border-radius: 20px;
+    padding: 18px;
+    margin-top: 14px;
+    box-shadow: 0 10px 28px rgba(16,72,55,.07);
+}
+
+.group-goal-meaning-head,
+.member-goal-breakdown-head {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+}
+
+.group-goal-kicker {
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.12em;
+    color:#087f4f;
+    margin-bottom:4px;
+}
+
+.group-goal-meaning-head h3,
+.member-goal-breakdown-head h3 {
+    margin:0;
+    font-size:18px;
+    color:#153b31;
+}
+
+.group-goal-meaning-icon {
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    background:#e8f7f0;
+    font-size:21px;
+}
