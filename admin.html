@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="rihula-modern-polish.css?v=20261207-modern">
 <link rel="stylesheet" href="rihula-layout-stability.css?v=20261208-layout">
 <link rel="stylesheet" href="admin-dashboard-3.css?v=darkgreen-20261208">
+  <link rel="stylesheet" href="rihula-native-navigation.css?v=20261231-native-back">
+  <link rel="stylesheet" href="rihula-premium-mobile.css?v=20261231-homepage-unified">
 </head>
 
 <body class="admin-dashboard-page">
@@ -560,13 +562,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 (function(){
  const tabs=[...document.querySelectorAll('.rihula-tab')];
  const panels=[...document.querySelectorAll('.rihula-dashboard-panel')];
- function activate(name){
+ function activate(name, addHistory=true){
+   if(!tabs.some(tab=>tab.dataset.panel===name)) name='overview';
    tabs.forEach(tab=>{const on=tab.dataset.panel===name;tab.classList.toggle('active',on);tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;});
    panels.forEach(panel=>{const on=panel.id==='panel-'+name;panel.hidden=!on;panel.classList.toggle('active',on);});
    try{sessionStorage.setItem('rihulaAdminPanel',name);}catch(e){}
+   if(addHistory && (!history.state || history.state.rihulaAdminPanel!==name)){
+     history.pushState({...(history.state||{}),rihulaAdminPanel:name},'',location.pathname+location.search+'#admin-'+name);
+   }
  }
  tabs.forEach((tab,index)=>{
-   tab.addEventListener('click',()=>activate(tab.dataset.panel));
+   tab.addEventListener('click',()=>activate(tab.dataset.panel,true));
    tab.addEventListener('keydown',event=>{
      let next=index;
      if(event.key==='ArrowRight'||event.key==='ArrowDown') next=(index+1)%tabs.length;
@@ -581,12 +587,21 @@ document.addEventListener("DOMContentLoaded", async () => {
  });
  let initial='overview';
  try{const saved=sessionStorage.getItem('rihulaAdminPanel');if(tabs.some(t=>t.dataset.panel===saved))initial=saved;}catch(e){}
- activate(initial);
+ if(!history.state || !history.state.rihulaAdminPanel){
+   history.replaceState({...(history.state||{}),rihulaAdminPanel:initial},'',location.pathname+location.search+'#admin-'+initial);
+ }
+ activate(initial,false);
+ window.addEventListener('popstate',event=>{
+   const panel=event.state && event.state.rihulaAdminPanel;
+   if(panel && tabs.some(tab=>tab.dataset.panel===panel)) activate(panel,false);
+ });
 })();
 </script>
 
 
 <script src="webpushr-site.js?v=20261222-webpushr-v1"></script>
 <script src="rihula-webpushr.js?v=20261222-webpushr-admin-v2"></script>
+  <script src="rihula-native-navigation.js?v=20261231-native-back"></script>
+  <script src="rihula-icon-polish.js?v=20261231-full-polish"></script>
 </body>
 </html>

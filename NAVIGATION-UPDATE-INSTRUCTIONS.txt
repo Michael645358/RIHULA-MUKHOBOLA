@@ -1,0 +1,35 @@
+RIHULA NATIVE BACK NAVIGATION UPDATE — MEMBER + ADMIN
+
+This patch updates the supplied RIHULA ZIP. It does not deploy to GitHub or modify Supabase.
+
+What changed
+- Added rihula-native-navigation.js and .css to the HTML pages in this project.
+- Removed explicit in-app Back controls at runtime (including profile-section, chat,
+  achievements and admin child-page Back controls).
+- Added a popstate handler to member.js so Android/browser Back restores the previous
+  internal member screen (dashboard, history, profile, chat, etc.) rather than leaving
+  the member dashboard on a stale screen.
+- Admin pages use normal browser navigation between HTML pages; Android/browser Back
+  returns to the previous admin page. Back does not trigger logout.
+- No database schema, Supabase policies, authentication, contribution, or M-PESA logic
+  was intentionally changed.
+
+Deployment
+1. Back up the current GitHub repository first.
+2. Upload the project files from this ZIP, preserving the existing folder structure.
+3. Do not delete existing project files that are not included in the ZIP.
+4. Clear the Android browser/PWA cache or test in a private tab.
+
+Test checklist
+- Member: dashboard → profile → profile detail → phone Back.
+- Member: dashboard → chat → phone Back.
+- Member: dashboard → history → profile → phone Back repeatedly.
+- Admin: dashboard → finance → phone Back; dashboard → notifications → phone Back.
+- Confirm no Back control remains in the page header and that phone Back does not log out.
+- Test login, password reset and form screens separately before public release.
+
+Important
+- This patch relies on the browser's same-origin navigation history. When a page is opened
+  as a standalone first page with no prior in-app page, Android may leave the app on Back;
+  that is normal native app behaviour and does not sign the user out.
+- Run through the checklist on the deployed app before treating the update as production-ready.

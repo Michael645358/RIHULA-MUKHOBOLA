@@ -87,6 +87,8 @@ body.r3-member-page #dashboardScreen .dashboard-content > section.dashboard-rank
 <link rel="stylesheet" href="rihula-modern-polish.css?v=20261207-modern">
     <link rel="stylesheet" href="rihula-profile-modern.css?v=20261207-profile-v2">
 
+  <link rel="stylesheet" href="rihula-native-navigation.css?v=20261225-native-back">
+  <link rel="stylesheet" href="rihula-premium-mobile.css?v=20261231-homepage-unified">
 </head>
 <body class="r3-member-page">
 
@@ -972,7 +974,11 @@ function closeRihulaProfilePanel() {
 <style id="rihula-dedicated-profile-page">
 /* Hide only the shared profile header/menu. Never hide the parent card:
    Personal, completion, preferences, goal and security panels are inside it. */
-body > *:not(#profileScreen) { display:none !important; }
+/* Keep the shared app shell mounted, but show only this page's profile panel.
+    #profileScreen is nested inside #dashboardScreen, not a direct body child. */
+body > #dashboardScreen { display:block !important; }
+body > #dashboardScreen > *:not(#profileScreen) { display:none !important; }
+body > nav.bottom-nav, body > .bottom-nav { display:none !important; }
 body #profileScreen {
   display:block !important; width:100% !important; max-width:900px !important;
   margin:0 auto !important; box-sizing:border-box !important;
@@ -1008,6 +1014,8 @@ body #profileScreen #profilePanel-personal .profile-panel-back {
 
 <script src="webpushr-site.js?v=20261222-webpushr-v1"></script>
 <script src="rihula-webpushr.js?v=20261222-webpushr-v1"></script>
+  <script src="rihula-native-navigation.js?v=20261225-native-back"></script>
+  <script src="rihula-icon-polish.js?v=20261231-full-polish"></script>
 </body>
 </html>
 <script id="RIHULA_PROFILE_PAGE_INIT">

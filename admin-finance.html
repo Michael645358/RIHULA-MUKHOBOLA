@@ -8,12 +8,14 @@
     <link rel="stylesheet" href="rihula-modern-polish.css?v=20261207-modern">
 <link rel="stylesheet" href="rihula-layout-stability.css?v=20261208-layout">
 <link rel="stylesheet" href="admin-finance.css?v=20261208-dark-green-contrast-v3">
+  <link rel="stylesheet" href="rihula-native-navigation.css?v=20261231-native-back">
+  <link rel="stylesheet" href="rihula-premium-mobile.css?v=20261231-homepage-unified">
 </head>
 <body class="admin-finance-page">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.3" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.103.3/dist/umd/supabase.js'"></script>
 <script src="supabase.js"></script><script src="rihula-db-guard.js"></script><script src="admin-auth.js"></script>
 <main class="af-shell" id="financeApp" hidden>
-  <header class="af-header"><div><a class="af-back" href="admin.html">← Admin dashboard</a><p class="af-kicker">RIHULA · FINANCIAL OPERATIONS</p><h1>Finance centre</h1><p class="af-subtitle">Monitor verified money movements, withdrawal requests and member notifications.</p></div><button id="refreshFinance" class="af-button af-secondary">↻ Refresh</button></header>
+  <header class="af-header"><div><p class="af-kicker">RIHULA · FINANCIAL OPERATIONS</p><h1>Finance centre</h1><p class="af-subtitle">Monitor verified money movements, withdrawal requests and member notifications.</p></div><button id="refreshFinance" class="af-button af-secondary">↻ Refresh</button></header>
   <section class="af-metrics" aria-label="Financial overview">
     <article class="af-metric"><span>Contributions</span><strong id="afContributions">KSh 0</strong><small id="afContributionCount">0 records</small></article>
     <article class="af-metric"><span>Withdrawals</span><strong id="afWithdrawals">KSh 0</strong><small id="afWithdrawalCount">0 records</small></article>
@@ -32,4 +34,6 @@
 
 <script src="webpushr-site.js?v=20261222-webpushr-v1"></script>
 <script src="rihula-webpushr.js?v=20261222-webpushr-admin-v2"></script>
+  <script src="rihula-native-navigation.js?v=20261231-native-back"></script>
+  <script src="rihula-icon-polish.js?v=20261231-full-polish"></script>
 </body></html>

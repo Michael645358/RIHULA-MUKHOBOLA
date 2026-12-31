@@ -1,0 +1,33 @@
+RIHULA DASHBOARD NAVIGATION FIX
+
+This patch corrects the previous navigation patch which accidentally removed the Home and Ranks tabs.
+
+MAIN FIXES
+- Restores the full five-tab Member navigation: Home, Finance, Ranks, History, Profile.
+- Keeps the five tabs in a fixed, safe-area-aware bottom bar so they remain visible on mobile.
+- Adds a real popstate handler for member screens; the prior code pushed history entries but did not listen for popstate.
+- Makes Finance, History, Profile, and dashboard navigation participate in the same browser/Android Back history.
+- Adds browser/Android Back support for the Admin Dashboard's internal Overview, Members, Finance, Groups, Reports and Settings tabs.
+- Keeps normal browser history for separate Admin pages and removes redundant back-to-dashboard buttons from the included detail pages.
+
+FILES TO REPLACE (12)
+1. member.html
+2. member.js
+3. admin.html
+4. admin-activities.html
+5. admin-finance.html
+6. admin-notifications.html
+7. admin-till-payments.html
+8. edit-contribution.html
+9. edit-member.html
+10. leaderboard.html
+11. pending-members.html
+12. record-contribution.html
+
+IMPORTANT
+- Back up the GitHub repository before replacing files.
+- Upload/replace each file at the repository root, keeping the exact filename.
+- Do not replace Supabase configuration, SQL, Edge Functions, M-PESA secrets, or database tables.
+- After GitHub Pages deploys, test all five Member tabs, Android Back between tabs, Admin internal tabs, and browser Back between Admin pages.
+- On the Member dashboard, pressing Back asks for confirmation before leaving RIHULA. Confirming returns to index.html; cancelling keeps the dashboard open.
+- This patch has not been deployed to GitHub or tested on a physical Android device.
