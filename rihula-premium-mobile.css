@@ -1,0 +1,86 @@
+
+/* RIHULA Premium Mobile UI — shared visual layer; no business/data logic changes. */
+:root {
+  --rihula-green:#087b58;
+  --rihula-green-dark:#075b43;
+  --rihula-ink:#17392e;
+  --rihula-muted:#718078;
+  --rihula-line:rgba(20,75,52,.12);
+  --rihula-surface:#ffffff;
+}
+html { -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+body { text-rendering:optimizeLegibility; }
+button, input, select, textarea { font:inherit; }
+button, a, [role="button"] { -webkit-tap-highlight-color:transparent; }
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline:3px solid rgba(8,123,88,.38)!important; outline-offset:3px!important;
+}
+button:disabled, input:disabled, select:disabled, textarea:disabled {
+  opacity:.58; cursor:not-allowed;
+}
+img { max-width:100%; }
+:where(.admin-nav-item,.nav-item,.btn,.btn-outline,.gallery-admin-btn,.till-btn,
+       .send-btn,.back-btn,.refresh,.add-member-btn) {
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+@media (prefers-reduced-motion:no-preference) {
+  :where(.admin-nav-item,.nav-item,.btn,.btn-outline,button,[role="button"]) {
+    transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,
+               color .18s ease,filter .18s ease,transform .14s ease;
+  }
+  :where(.admin-nav-item,.nav-item,.btn,.btn-outline,button,[role="button"]):active {
+    transform:scale(.985);
+  }
+}
+:where(.admin-card,.dashboard-card,.stat-card,.finance-card,.till-card,.notify-card,
+       .gallery-admin-panel,.gallery-admin-hero,.personal-collection-tracker,
+       .profile-card,.settings-card,.member-card) {
+  border-radius:18px;
+}
+:where(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  min-height:44px; border-radius:12px;
+}
+textarea { min-height:100px; }
+:where(.admin-nav-item) { min-height:44px; border-radius:12px; }
+:where(.admin-nav-item:hover,.nav-item:hover) { filter:brightness(.98); }
+:where(.admin-nav-item .rihula-icon,.nav-icon .rihula-icon) {
+  width:20px;height:20px;display:block;flex:0 0 20px;
+}
+.admin-nav-item .rihula-icon { opacity:.94; }
+.bottom-nav .nav-item .nav-icon { display:grid;place-items:center; }
+.bottom-nav .nav-item .nav-icon .rihula-icon { width:21px;height:21px; }
+.bottom-nav { padding-bottom:calc(8px + env(safe-area-inset-bottom)); }
+@media(max-width:600px) {
+  .admin-topbar { gap:10px; }
+  .admin-page-heading h1 { line-height:1.15; }
+  .admin-main, .admin-content, main { min-width:0; }
+  :where(.admin-card,.dashboard-card,.stat-card,.finance-card,.till-card,
+         .notify-card,.gallery-admin-panel,.gallery-admin-hero) {
+    overflow-wrap:anywhere;
+  }
+  :where(button,.btn,.btn-outline,.till-btn,.send-btn,.gallery-upload-btn) {
+    min-height:42px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+  *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important; }
+}
+/* Clear, consistent status labels where the app already uses these classes. */
+:where(.status,.badge,.member-status,.status-badge) { letter-spacing:.01em; }
+
+
+/* Single official member-home layout: two action columns on all phones/tablets. */
+@media (max-width: 760px) {
+  body.r3-member-page #dashboardScreen .rihula-actions {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:11px !important;
+  }
+  body.r3-member-page #dashboardScreen .rihula-action {
+    min-width:0 !important;
+    min-height:84px !important;
+  }
+}
