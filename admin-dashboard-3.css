@@ -1221,3 +1221,16 @@ body.admin-dashboard-page a:focus-visible { outline:2px solid #55bd88 !important
   }
 }
 
+
+
+/* Phase 9: compact administrator financial snapshot */
+.admin-dashboard-page .rihula-analytics-filters{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}
+.admin-dashboard-page .rihula-analytics-filters label{display:grid;gap:5px;min-width:145px;color:#31513b;font-size:12px;font-weight:700}
+.admin-dashboard-page .rihula-analytics-filters input{min-height:40px;padding:8px 10px;border:1px solid #b7d2be;border-radius:10px;background:#fff;color:#123b24;font:inherit}
+.admin-dashboard-page .rihula-analytics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.admin-dashboard-page .rihula-analytics-grid article{display:grid;gap:6px;min-width:0;padding:14px;border:1px solid #c8d9cc;border-radius:13px;background:#f5faf6}
+.admin-dashboard-page .rihula-analytics-grid span,.admin-dashboard-page .rihula-analytics-grid small{color:#647568;font-size:12px}
+.admin-dashboard-page .rihula-analytics-grid strong{color:#14532d;font-size:clamp(16px,2vw,22px);overflow-wrap:anywhere}
+.admin-dashboard-page #rihulaAnalyticsRun:disabled{opacity:.65;cursor:wait}
+@media(max-width:700px){.admin-dashboard-page .rihula-analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-dashboard-page .rihula-analytics-filters{display:grid;grid-template-columns:1fr 1fr}.admin-dashboard-page .rihula-analytics-filters button{grid-column:1/-1;width:100%}}
+@media(max-width:380px){.admin-dashboard-page .rihula-analytics-grid{grid-template-columns:1fr 1fr}.admin-dashboard-page .rihula-analytics-grid article{padding:10px}}

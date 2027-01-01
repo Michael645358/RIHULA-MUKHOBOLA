@@ -27,5 +27,5 @@
  button.addEventListener('click',async()=>{const title=document.getElementById('notifyTitle').value.trim(), message=document.getElementById('notifyMessage').value.trim();if(!title||!message){show('Enter both a title and message.',false);return;}if(audience.value==='one'&&!member.value){show('Select the member who should receive this notification.',false);return;}button.disabled=true;button.textContent='Sending…';status.className='notify-status';try{const {data,error}=await db.rpc('admin_send_member_notification',{p_title:title,p_message:message,p_recipient_auth_id:audience.value==='one'?member.value:null});if(error)throw error;const count=Number(data||0);if(count===0){show('No eligible active members were found. No notification was sent.',false);}else{show('Sent successfully to '+count+' '+(count===1?'member':'members')+'.',true);document.getElementById('notifyTitle').value='';document.getElementById('notifyMessage').value='';}}catch(e){console.error(e);show(e.message||'Could not send notification.',false);}finally{button.disabled=false;button.textContent='Send notification';}});
 })();
 </script>  <script src="rihula-native-navigation.js?v=20261231-native-back"></script>
-  <script src="rihula-icon-polish.js?v=20261231-full-polish"></script>
+  <script src="rihula-icon-polish.js?v=20270101-3d-icons"></script>
 </body></html>

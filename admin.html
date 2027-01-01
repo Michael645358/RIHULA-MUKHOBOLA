@@ -11,9 +11,11 @@
 <link rel="stylesheet" href="rihula-v3-ui.css?v=20261122-premium">
     <link rel="stylesheet" href="rihula-modern-polish.css?v=20261207-modern">
 <link rel="stylesheet" href="rihula-layout-stability.css?v=20261208-layout">
-<link rel="stylesheet" href="admin-dashboard-3.css?v=darkgreen-20261208">
+<link rel="stylesheet" href="admin-dashboard-3.css?v=20270101-phase9-analytics">
   <link rel="stylesheet" href="rihula-native-navigation.css?v=20261231-native-back">
   <link rel="stylesheet" href="rihula-premium-mobile.css?v=20261231-homepage-unified">
+  <link rel="stylesheet" href="rihula-phase3-premium.css?v=20270101-phase3-v1">
+  <link rel="stylesheet" href="rihula-phase4-dashboard.css?v=20270101-phase4-v1">
 </head>
 
 <body class="admin-dashboard-page">
@@ -43,12 +45,13 @@ document.documentElement.style.visibility = "hidden";
         </div>
 
         <nav class="admin-nav">
-
+            <div class="admin-nav-group-label" aria-hidden="true">WORKSPACE</div>
             <a href="admin.html" class="admin-nav-item active">
                 <span>📊</span>
                 <span>Dashboard</span>
             </a>
 
+            <div class="admin-nav-group-label" aria-hidden="true">MEMBERS</div>
             <a href="all-members.html" class="admin-nav-item">
                 <span>👥</span>
                 <span>All Members</span>
@@ -64,6 +67,7 @@ document.documentElement.style.visibility = "hidden";
                 <span>Online Members</span>
             </a>
 
+            <div class="admin-nav-group-label" aria-hidden="true">FINANCE & SAVINGS</div>
             <a href="record-contribution.html" class="admin-nav-item">
                 <span>💰</span>
                 <span>Record Contribution</span>
@@ -84,6 +88,7 @@ document.documentElement.style.visibility = "hidden";
                 <span>Edit Contribution</span>
             </a>
 
+            <div class="admin-nav-group-label" aria-hidden="true">COMMUNITY</div>
             <a href="gallery-admin.html" class="admin-nav-item">
                 <span>🖼️</span>
                 <span>Gallery</span>
@@ -97,6 +102,7 @@ document.documentElement.style.visibility = "hidden";
                 <span>📲</span>
                 <span>Automatic Till Payments</span>
             </a>
+            <div class="admin-nav-group-label" aria-hidden="true">COMMUNICATION & AUDIT</div>
             <a href="admin-notifications.html" class="admin-nav-item">
                 <span>🔔</span>
                 <span>Send Notifications</span>
@@ -350,10 +356,26 @@ document.documentElement.style.visibility = "hidden";
                     </section>
                 </div>
                 <div class="rihula-dashboard-panel" id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" tabindex="0" hidden>
+                    <section class="admin-panel-card rihula-analytics-card">
+                        <div class="admin-card-heading"><div><span class="admin-card-kicker">Live reporting</span><h3>Financial Snapshot</h3></div><span class="admin-card-icon">📈</span></div>
+                        <p class="admin-muted">Administrator-only summary from the existing finance reporting function. Choose a date range to refresh the figures.</p>
+                        <div class="rihula-analytics-filters">
+                            <label for="rihulaAnalyticsFrom">From <input type="date" id="rihulaAnalyticsFrom"></label>
+                            <label for="rihulaAnalyticsTo">To <input type="date" id="rihulaAnalyticsTo"></label>
+                            <button type="button" class="admin-primary-btn" id="rihulaAnalyticsRun">Refresh snapshot</button>
+                        </div>
+                        <p id="rihulaAnalyticsStatus" class="admin-muted" role="status" aria-live="polite">Select Refresh snapshot to load the report.</p>
+                        <div class="rihula-analytics-grid" aria-live="polite">
+                            <article><span>Contributions</span><strong id="rihulaAnalyticsContributions">—</strong><small id="rihulaAnalyticsContributionCount">—</small></article>
+                            <article><span>Withdrawals</span><strong id="rihulaAnalyticsWithdrawals">—</strong><small id="rihulaAnalyticsWithdrawalCount">—</small></article>
+                            <article><span>Net savings</span><strong id="rihulaAnalyticsNet">—</strong><small>Selected period</small></article>
+                            <article><span>Confirmed M-PESA</span><strong id="rihulaAnalyticsMpesa">—</strong><small>Paid transactions</small></article>
+                        </div>
+                    </section>
                     <section class="admin-panel-card">
-                        <div class="admin-card-heading"><div><span class="admin-card-kicker">Reports & history</span><h3>Reporting Centre</h3></div><span class="admin-card-icon">📈</span></div>
+                        <div class="admin-card-heading"><div><span class="admin-card-kicker">Reports & history</span><h3>Reporting Centre</h3></div><span class="admin-card-icon">🗂️</span></div>
                         <div class="rihula-panel-links">
-                            <a class="admin-secondary-btn" href="admin-finance.html">Financial Reports & Transactions →</a>
+                            <a class="admin-secondary-btn" href="admin-finance.html">Detailed Financial Reports & Transactions →</a>
                             <a class="admin-secondary-btn" href="admin-activities.html">Admin Activity History →</a>
                             <a class="admin-secondary-btn" href="leaderboard.html">Member Savings Rankings →</a>
                         </div>
@@ -393,6 +415,44 @@ document.documentElement.style.visibility = "hidden";
 
 <script src="popups.js?v=20260826-0835"></script>
 <script src="admin.js?v=20261224-safe-member-fields-v2"></script>
+<script>
+(function initRihulaAdminAnalytics(){
+  const byId = id => document.getElementById(id);
+  const money = value => 'KSh ' + Number(value || 0).toLocaleString('en-KE', {maximumFractionDigits: 2});
+  const dateOnly = date => { const d = new Date(date); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+  async function run(){
+    const from = byId('rihulaAnalyticsFrom')?.value;
+    const to = byId('rihulaAnalyticsTo')?.value;
+    const status = byId('rihulaAnalyticsStatus');
+    if (!from || !to || from > to) { status.textContent = 'Choose a valid date range (From must not be after To).'; return; }
+    const button = byId('rihulaAnalyticsRun');
+    button.disabled = true; status.textContent = 'Loading financial snapshot…';
+    try {
+      if (!window.db) throw new Error('Database client is not ready.');
+      const {data,error} = await window.db.rpc('get_rihula_admin_finance_summary',{p_from:from,p_to:to});
+      if (error) throw error;
+      const report = data || {};
+      byId('rihulaAnalyticsContributions').textContent = money(report.contribution_total);
+      byId('rihulaAnalyticsContributionCount').textContent = Number(report.contribution_count||0).toLocaleString()+' records';
+      byId('rihulaAnalyticsWithdrawals').textContent = money(report.withdrawal_total);
+      byId('rihulaAnalyticsWithdrawalCount').textContent = Number(report.withdrawal_count||0).toLocaleString()+' records';
+      byId('rihulaAnalyticsNet').textContent = money(report.net_savings);
+      byId('rihulaAnalyticsMpesa').textContent = Number(report.mpesa_paid_count||0).toLocaleString();
+      status.textContent = `Updated for ${from} to ${to}. Figures are returned by the existing administrator finance summary.`;
+    } catch(error) {
+      console.error('RIHULA admin analytics:',error);
+      status.textContent = 'Snapshot unavailable: '+(error?.message||'check administrator access and database connection.');
+    } finally { button.disabled = false; }
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    const from=byId('rihulaAnalyticsFrom'),to=byId('rihulaAnalyticsTo'),button=byId('rihulaAnalyticsRun');
+    if(!from||!to||!button)return;
+    const today=new Date(), start=new Date(); start.setDate(start.getDate()-29);
+    from.value=dateOnly(start); to.value=dateOnly(today);
+    button.addEventListener('click',run);
+  });
+})();
+</script>
 
 <script>
 async function adminLogout() {
@@ -599,9 +659,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 </script>
 
 
-<script src="webpushr-site.js?v=20261222-webpushr-v1"></script>
+<script src="webpushr-site.js?v=20270101-phase8-idempotent"></script>
 <script src="rihula-webpushr.js?v=20261222-webpushr-admin-v2"></script>
   <script src="rihula-native-navigation.js?v=20261231-native-back"></script>
-  <script src="rihula-icon-polish.js?v=20261231-full-polish"></script>
+  <script src="rihula-icon-polish.js?v=20270101-3d-icons"></script>
 </body>
 </html>
