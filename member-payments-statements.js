@@ -492,7 +492,7 @@ async function downloadStatement() {
             ...(contributions || []).map(item => ({
                 type: "Contribution",
                 amount: Number(item.amount || 0),
-                date: item.created_at,
+                date: getContributionCollectionDate(item.created_at) || item.created_at,
                 reference: "RIH-C-" + item.id
             })),
             ...(withdrawals || []).map(item => ({
@@ -529,7 +529,9 @@ async function downloadStatement() {
             lines.push("No transactions found.");
         } else {
             transactions.forEach(item => {
-                const date = formatActualContributionDate(item.date);
+                const date = item.type === "Contribution"
+                    ? formatContributionCollectionDate(item.date)
+                    : new Date(item.date).toLocaleDateString("en-GB");
                 const sign = item.type === "Contribution" ? "+" : "-";
                 lines.push(`${date} | ${item.type} | ${sign}KSh ${item.amount.toLocaleString()} | ${item.reference}`);
             });
