@@ -1,0 +1,100 @@
+/* RIHULA Phase 3 — cohesive premium presentation layer.
+   Additive CSS only: no data, routes, IDs, event handlers, or business logic changed. */
+:root {
+  --r3-green: #0b6623;
+  --r3-green-deep: #064b2b;
+  --r3-green-soft: #eaf5ed;
+  --r3-gold: #c79a35;
+  --r3-ink: #18372a;
+  --r3-muted: #718078;
+  --r3-line: #e1ebe4;
+  --r3-surface: #ffffff;
+  --r3-shadow: 0 12px 30px rgba(12, 65, 39, .075);
+}
+html { scroll-behavior: smooth; }
+:where(button, a, input, select, textarea) { -webkit-tap-highlight-color: transparent; }
+:where(button, .btn, a.btn, .button) { min-height: 40px; }
+:where(input, select, textarea) { box-sizing: border-box; }
+:where(button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible) {
+  outline: 3px solid rgba(199,154,53,.55) !important; outline-offset: 2px;
+}
+
+/* Member experience */
+body.r3-member-page { background: #f5f8f5; color: var(--r3-ink); }
+body.r3-member-page .dashboard-content { max-width: 1120px; margin-inline: auto; }
+body.r3-member-page .dashboard-section-heading { margin-bottom: 14px; }
+body.r3-member-page .dashboard-content .card,
+body.r3-member-page .dashboard-content .stat-card,
+body.r3-member-page .dashboard-content .panel {
+  border: 1px solid var(--r3-line); border-radius: 20px; box-shadow: var(--r3-shadow);
+}
+body.r3-member-page .dashboard-content .card:hover,
+body.r3-member-page .dashboard-content .stat-card:hover { border-color: #c8ddce; }
+body.r3-member-page :where(.btn-primary, .primary-btn, button.primary, .action-btn) {
+  background: linear-gradient(135deg, #0b6623, #087b55); color: #fff;
+}
+body.r3-member-page .bottom-nav {
+  border-top: 1px solid rgba(11,102,35,.12);
+  box-shadow: 0 -10px 30px rgba(15,55,34,.11);
+}
+body.r3-member-page .bottom-nav .nav-item { border-radius: 13px; transition: background .18s ease, transform .18s ease; }
+body.r3-member-page .bottom-nav .nav-item.is-active,
+body.r3-member-page .bottom-nav .nav-item[aria-current="page"] {
+  background: var(--r3-green-soft); color: var(--r3-green); font-weight: 800;
+}
+body.r3-member-page .bottom-nav .nav-item:active { transform: scale(.96); }
+body.r3-member-page :where(.personal-collection-tracker, .rihula-profile-card-link) { box-shadow: var(--r3-shadow); }
+body.r3-member-page .personal-collection-tracker { border-color: var(--r3-line); }
+body.r3-member-page .personal-collection-item { background: linear-gradient(145deg,#f0f8f2,#e8f3eb); }
+
+/* Admin workspace */
+.admin-dashboard-page { background: #f4f7f4; color: var(--r3-ink); }
+.admin-dashboard-page .admin-sidebar {
+  background: linear-gradient(180deg, #073e28 0%, #082f22 100%);
+  border-right: 1px solid rgba(255,255,255,.08);
+}
+.admin-dashboard-page .admin-brand strong { color: #fff; letter-spacing: .06em; }
+.admin-dashboard-page .admin-brand span { color: #c8dfd0; }
+.admin-dashboard-page .admin-nav-item { border-radius: 12px; transition: background .18s ease, color .18s ease, transform .18s ease; }
+.admin-dashboard-page .admin-nav-item:hover { background: rgba(255,255,255,.10); transform: translateX(2px); }
+.admin-dashboard-page .admin-nav-item.active { background: rgba(199,154,53,.18); color: #ffe2a0; box-shadow: inset 3px 0 #c79a35; }
+.admin-dashboard-page .admin-topbar {
+  background: rgba(255,255,255,.92); border-bottom: 1px solid var(--r3-line);
+  backdrop-filter: blur(14px);
+}
+.admin-dashboard-page .admin-content { max-width: 1600px; margin-inline: auto; }
+.admin-dashboard-page .admin-welcome {
+  border: 1px solid rgba(255,255,255,.15); border-radius: 22px;
+  background: linear-gradient(125deg,#075333 0%,#0b6623 62%,#987126 145%);
+  box-shadow: 0 16px 36px rgba(7,83,51,.16);
+}
+.admin-dashboard-page :where(.admin-stat-card, .admin-panel-card, .admin-launch-card, .admin-tool) {
+  border: 1px solid var(--r3-line); border-radius: 18px; box-shadow: var(--r3-shadow);
+}
+.admin-dashboard-page :where(.admin-launch-card, .admin-tool) { transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.admin-dashboard-page :where(.admin-launch-card, .admin-tool):hover {
+  transform: translateY(-2px); border-color: #c6ddcc; box-shadow: 0 16px 34px rgba(12,65,39,.11);
+}
+.admin-dashboard-page .rihula-dashboard-tabs { gap: 8px; }
+.admin-dashboard-page .rihula-dashboard-tabs button[aria-selected="true"],
+.admin-dashboard-page .rihula-dashboard-tabs .active { background: var(--r3-green); color: #fff; }
+
+@media (max-width: 760px) {
+  .admin-dashboard-page .admin-content { padding-left: 12px; padding-right: 12px; }
+  .admin-dashboard-page .admin-welcome { border-radius: 18px; }
+  .admin-dashboard-page .admin-stats-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .admin-dashboard-page .admin-launch-grid,
+  .admin-dashboard-page .admin-tools-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .admin-dashboard-page .admin-stat-card { padding: 13px; }
+  .admin-dashboard-page .admin-topbar { gap: 8px; }
+}
+@media (max-width: 380px) {
+  .admin-dashboard-page .admin-stats-grid,
+  .admin-dashboard-page .admin-launch-grid,
+  .admin-dashboard-page .admin-tools-grid { grid-template-columns: minmax(0,1fr); }
+  body.r3-member-page .bottom-nav .nav-item { padding-inline: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

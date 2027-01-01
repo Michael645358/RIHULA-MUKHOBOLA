@@ -3,6 +3,9 @@
  */
 (function (w, d) {
   "use strict";
+  // Prevent duplicate SDK setup and duplicate event/worker initialization if this file is included twice.
+  if (w.__rihulaWebpushrLoaderStarted) return;
+  w.__rihulaWebpushrLoaderStarted = true;
   if (typeof w.webpushr !== "undefined") return;
   w.webpushr = w.webpushr || function () {
     (w.webpushr.q = w.webpushr.q || []).push(arguments);
@@ -17,9 +20,15 @@
   } else {
     (d.head || d.body).appendChild(script);
   }
+  // One registration owner for the root-scope PWA + Webpushr worker.
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register(new URL("sw.js", document.baseURI).href)
-      .catch(function (error) { console.warn("RIHULA service worker registration failed:", error); });
+    w.__rihulaServiceWorkerRegistration = w.__rihulaServiceWorkerRegistration ||
+      navigator.serviceWorker.register(new URL("sw.js", document.baseURI).href)
+        .catch(function (error) {
+          w.__rihulaServiceWorkerRegistration = null;
+          console.warn("RIHULA service worker registration failed:", error);
+          throw error;
+        });
   }
   w.RihulaWebpushr = {
     sendToMember: async function (targetAuthId, title, message, targetUrl) {

@@ -1,0 +1,53 @@
+/* RIHULA Phase 4 — dashboard grouping and navigation refinement. Additive only. */
+:root {
+  --rihula-p4-green: #0b6623;
+  --rihula-p4-gold: #d6ad45;
+}
+
+/* Admin sidebar: visually group existing destinations without changing routes. */
+.admin-nav-group-label {
+  margin: 15px 12px 6px;
+  padding: 0 10px;
+  color: var(--muted-text, #87918a);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  line-height: 1.4;
+}
+.admin-nav-group-label:first-child { margin-top: 5px; }
+.admin-nav { gap: 5px; }
+.admin-nav .admin-nav-item { min-height: 43px; border-radius: 12px; transition: background .18s ease, transform .18s ease, color .18s ease; }
+.admin-nav .admin-nav-item:focus-visible,
+.admin-sidebar-bottom .admin-nav-item:focus-visible { outline: 3px solid var(--rihula-p4-gold); outline-offset: 2px; }
+.admin-nav .admin-nav-item:active { transform: scale(.985); }
+.admin-nav .admin-nav-item.active { box-shadow: inset 3px 0 0 var(--rihula-p4-gold); }
+
+/* Admin section tabs: consistent sizing and a clear keyboard-focus state. */
+.rihula-dashboard-tabs { scroll-margin-top: 12px; }
+.rihula-tab { min-height: 42px; }
+.rihula-tab:focus-visible { outline: 3px solid var(--rihula-p4-gold); outline-offset: 2px; }
+.rihula-dashboard-panel { scroll-margin-top: 16px; }
+.admin-launch-card, .admin-tool, .admin-panel-card { min-width: 0; }
+.admin-launch-card:focus-visible, .admin-tool:focus-visible,
+.rihula-panel-links a:focus-visible { outline: 3px solid var(--rihula-p4-gold); outline-offset: 3px; }
+
+/* Member bottom navigation: reliable touch targets and safe-area spacing. */
+.bottom-nav { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+.bottom-nav .nav-item { min-width: 0; min-height: 54px; touch-action: manipulation; }
+.bottom-nav .nav-item:focus-visible { outline: 3px solid var(--rihula-p4-gold); outline-offset: -3px; border-radius: 12px; }
+.bottom-nav .nav-item.is-active { color: var(--rihula-p4-green); font-weight: 800; }
+.bottom-nav .nav-item:active { transform: scale(.96); }
+
+@media (max-width: 760px) {
+  .admin-nav-group-label { margin-top: 12px; }
+  .rihula-dashboard-tabs { position: sticky; top: 6px; z-index: 8; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; }
+  .rihula-tab { min-width: 0; padding: 10px 4px; white-space: normal; line-height: 1.2; font-size: 12px; }
+  .admin-launch-grid, .admin-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 380px) {
+  .admin-launch-grid, .admin-tools-grid { grid-template-columns: 1fr; }
+  .rihula-tab { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-nav .admin-nav-item, .bottom-nav .nav-item { transition: none !important; }
+}
