@@ -565,7 +565,7 @@ async function downloadSavingsAnnualReport() {
         const transactions = [
             ...(contributionResult.data || []).map(row => ({
                 id: row.id, type: "Contribution", amount: Number(row.amount || 0),
-                date: row.created_at, displayDate: getContributionCollectionDate(row.created_at) || row.created_at,
+                date: row.created_at, displayDate: row.created_at,
                 reference: "RIH-C-" + row.id
             })),
             ...(withdrawalResult.data || []).map(row => ({
@@ -608,8 +608,8 @@ async function downloadSavingsAnnualReport() {
         } else {
             transactions.forEach(row => {
                 const date = row.type === "Contribution"
-                    ? formatContributionCollectionDate(row.displayDate)
-                    : new Date(row.displayDate).toLocaleDateString("en-GB");
+                    ? formatActualContributionDate(row.displayDate)
+                    : formatActualContributionDate(row.displayDate);
                 const sign = row.type === "Contribution" ? "+" : "-";
                 lines.push(`${date} | ${row.type} | ${sign}${money(row.amount)} | ${row.reference}`);
             });
